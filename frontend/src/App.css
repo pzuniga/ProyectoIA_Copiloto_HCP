@@ -1,0 +1,11 @@
+:root {
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #123f37;
+  background: #f6f9f5;
+}
+main { max-width: 32rem; margin: 15vh auto; padding: 1.5rem; overflow-wrap: anywhere }
+h1 { letter-spacing: -.04em }
+strong { display: block; color: #006751 }
+details { border-top: 1px solid #cadbd2; padding-top: 1rem }
+summary { cursor: pointer; font-weight: 600 }
+[role="alert"] { color: #81421d }

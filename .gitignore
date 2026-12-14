@@ -26,3 +26,8 @@ docs/Normas_manuales_guias/
 datos/
 *.pdf
 *.sqlite*
+
+# React y Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
