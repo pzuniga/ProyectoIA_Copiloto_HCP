@@ -1,5 +1,7 @@
 # Etapa 5 | Evaluación del RAG y pruebas
 
+> Archivo histórico de la [entrega con 41 fichas](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e). Para la versión con ocho PDF, consulta la [revisión de develop](revision_obligatorios.md).
+
 **Cierre del 14 de diciembre de 2026.** En los dos casos de control se encontró la ficha esperada y la respuesta real citó el pasaje que respalda la unidad declarada. Pasaron las 37 pruebas automatizadas. Esta evaluación cubre dos preguntas puntuales, una sobre un producto y otra sobre un servicio.
 
 ## Qué se evaluó
@@ -58,4 +60,4 @@ El ensayo local usa Chroma temporal y un chat simulado que selecciona la ficha p
 | [test_api.py](../tests/test_api.py) | Rutas, validación y errores (R7) | 16 |
 | **Total (R8)** | **Python 3.12.14 y pytest 9.2.0** | **37/37** |
 
-Para repetir la evaluación con el proveedor, usa las [consultas del README](../README.md#consulta-desde-swagger) y contrasta las respuestas con los criterios C1 y C2. Estas consultas requieren conexión y pueden consumir cuota.
+Para repetir la evaluación con el proveedor, usa las [consultas del README](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/6942299c9ad1f70c51c49c5b7c080f62598ebd9e/README.md#consulta-desde-swagger) y contrasta las respuestas con los criterios C1 y C2. Estas consultas requieren conexión y pueden consumir cuota.

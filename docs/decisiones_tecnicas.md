@@ -1,5 +1,7 @@
 # Cadena de consulta del Copiloto HCP
 
+> Archivo histórico de la [entrega con 41 fichas](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e). Para la versión con ocho PDF, consulta la [revisión de develop](revision_obligatorios.md).
+
 ## Decisiones para Gate 3
 
 | Requisito | Implementación | Comprobación |

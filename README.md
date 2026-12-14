@@ -1,18 +1,20 @@
 # Copiloto HCP | Gate 3 mejorado
 
-**Pablo Zúñiga · Skillnest · Especialización en IA para Roles Emergentes**
+**Pablo Zúñiga N. · Accenture y Skillnest · Especialización en Inteligencia Artificial para Roles Emergentes**
 
-Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revisar la página que respalda cada resultado. La [entrega de Gate 3](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main), con las 41 fichas, el video y las evidencias R1 a R13, se conserva en `main`.
+[**Ver video v2 (4 min 45 s)**](docs/demo_gate3_mejorado_v2.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v2.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v2.zip)
 
-[Revisión R1 a R13, diagramas y prueba con fichas sin PDF](docs/revision_obligatorios.md) · [Video de la entrega original con Docker y JSONL](docs/demo_copiloto_hcp.mp4)
+Esta versión de `develop` permite consultar ocho PDF y contrastar cada respuesta con la página citada. La [entrega original en main](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main) trabaja con 41 fichas incluidas en el repositorio. El [QR](docs/qr_repositorio.png) abre el repositorio en `main`. En el repositorio local, esta revisión se encuentra en `develop`.
+
+**Estado de develop.** La [revisión técnica](docs/revision_obligatorios.md) registra 10 requisitos verificados y 3 parciales. Faltan una instalación limpia con los ocho PDF (R1), la recreación del contenedor y la comparación del volumen (R11) y la grabación del arranque actual de Docker (R13). La configuración de Compose se validó. El acceso al motor estaba denegado.
 
 ## Demostración con Gemini 3.5 Flash-Lite
 
-[Ver la demostración del Gate 3 mejorado (MP4, 2 min 40 s)](docs/demo_gate3_mejorado.mp4)
+El video v2 usa capturas de la consulta de cemento gris, la tabla 4 de la página 19, el bloqueo de instrucciones y extractos del registro JSONL. La demostración se hizo con SQLite en el puerto 8002. La búsqueda con Chroma se evaluó de forma independiente. La narración sintética y la edición se realizaron con asistencia de IA. El video incluye subtítulos visibles. Si se abre el SRT por separado, se duplicará el texto en pantalla.
 
-La demostración muestra una consulta real sobre cemento gris, la página citada, las métricas y el bloqueo de una instrucción maliciosa. Se usó SQLite en el puerto 8002. Al final se presentan los resultados del ensayo independiente con Chroma.
+Se conservan la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original de main (2 min 23 s)](docs/demo_copiloto_hcp.mp4). La evidencia de despliegue de main corresponde a esa rama.
 
-Consulta la [matriz de cierre y el guion de demostración](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
+Consulta el [informe de ensayos y comprobación de Docker](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
 
 Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinco preguntas, adáptala a tu producto y pulsa **Consultar**. Las referencias abren el pasaje original. **Detalles de la consulta** muestra tiempos y, cuando se genera una respuesta, tokens y costo estimado.
 
@@ -23,8 +25,12 @@ Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinc
 
 ## Validaciones de desarrollo
 
+La última ejecución local aprobó 89 pruebas de Python y 10 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) corresponden a esta rama.
+
+En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [conservar el número de categoría](docs/continuidad_gate3.md). Chroma obtuvo 92,5 % en el ensayo previo. Estas cifras miden recuperación de páginas, no exactitud de las respuestas.
+
 - [Etapa 8. Interfaz y consultas sobre los PDF](docs/validacion_etapa_8.md)
-- [Etapa 9. Docker y persistencia del índice](docs/validacion_etapa_9.md)
+- [Etapa 9. Lectura del volumen de Docker en c6abc3f](docs/validacion_etapa_9.md)
 - [Etapa 10.1. Resultados de recuperación](docs/validacion_etapa_10_1.md), [criterios de evaluación](docs/banco_evaluacion.md) y [20 preguntas de referencia](docs/banco_hcp_v1.json)
 - [Etapa 11. Recuperación multilingüe y evaluación por fragmento](docs/evaluacion_multilingue.md)
 - [Etapa 11.3. Seis respuestas reales, tiempos y plan de mejoras](docs/validacion_etapa_11_3.md)
@@ -96,7 +102,7 @@ El indexador separa el texto por página y lo divide con LangChain en fragmentos
 
 SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora tildes y evita enviar los documentos completos a un servicio de embeddings. Depende de las palabras utilizadas. Con este buscador, los términos en inglés pueden ser útiles para GHG Protocol y PACT. Al actualizar los documentos, vuelve a ejecutar `python -m src.indice_pdf` o reinicia el contenedor.
 
-La API valida la entrada y filtra los fragmentos antes de generar. Recupera hasta cuatro por defecto. La numeración de las citas permite contrastar la respuesta con el PDF. Una cita válida por sí sola no garantiza que la conclusión sea correcta.
+La API valida la entrada y filtra los fragmentos antes de generar. Cuando se omite `k`, el valor predeterminado de la API es 4 y puede cambiarse con `K_POR_DEFECTO`. La [interfaz React](frontend/src/api/cliente.js) solicita tres pasajes. El ensayo por página utiliza cuatro posiciones. En consultas como «categoría 3», SQLite también puntúa la frase completa. La numeración de las citas permite contrastar la respuesta con el PDF. Una cita válida por sí sola no garantiza que la conclusión sea correcta.
 
 ## Etapa 12.1 | Interpretación de las fuentes
 

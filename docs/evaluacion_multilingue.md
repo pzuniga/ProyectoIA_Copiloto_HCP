@@ -1,5 +1,7 @@
 # Etapa 11 | Recuperación de evidencia en dos idiomas
 
+> Este ensayo precede al [ajuste de categorías numeradas](continuidad_gate3.md). El 52,50 % de SQLite se conserva como línea base. La nueva medición en el mismo banco dio 57,50 % de Recall@4 por página. El cambio se limitó a EA3-02.
+
 La pregunta del experimento es si se recupera mejor la evidencia de GHG Protocol y PACT al representar la consulta en español y los textos originales con el mismo modelo de embeddings. Se mantiene la cadena de LangChain. La traducción, la combinación de buscadores y el reordenamiento quedan para una revisión posterior si las mediciones lo justifican.
 
 ## Arquitectura y flujo de consulta

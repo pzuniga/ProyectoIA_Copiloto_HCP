@@ -1,5 +1,7 @@
 # Etapa 10.1 | Línea base de recuperación documental
 
+> Este ensayo precede al [ajuste de categorías numeradas](continuidad_gate3.md). El 52,50 % de SQLite se conserva como línea base. La nueva medición en el mismo banco dio 57,50 % de Recall@4 por página. El cambio se limitó a EA3-02.
+
 **14 de diciembre de 2026 · [Evaluador 174c295](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/commit/174c2956d50b78dc19555754ed39ac71be925387) · [Banco v1.0](banco_hcp_v1.json)**
 
 De 20 preguntas, 10 recuperaron todas sus páginas de referencia entre los primeros cuatro fragmentos, una recuperó solo parte de la evidencia y nueve quedaron sin coincidencias con las páginas del banco. Estos resultados miden la búsqueda antes de generar una respuesta. Una coincidencia de página puede contener solo parte del pasaje y una página alternativa puede aportar información útil.

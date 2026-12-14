@@ -1,5 +1,7 @@
 # Etapa 6 | Despliegue con Docker Compose
 
+> Archivo histórico de la [entrega con 41 fichas](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e). Para la versión con ocho PDF, consulta la [revisión de develop](revision_obligatorios.md).
+
 **Etapa 6 cerrada el 14 de diciembre de 2026 (R11).** Se verificaron la construcción de la imagen, la configuración externa de la clave, la ejecución de la API y la persistencia del índice al recrear el contenedor.
 
 ## Evidencia de ejecución en Docker
@@ -49,7 +51,7 @@ Las pruebas temporales utilizaron el intérprete de Windows y sus dependencias i
 
 ## Cómo repetir la prueba de R11
 
-1. Ejecuta el [arranque del README](../README.md#ejecutar-con-docker-compose-r11) desde una copia con `.env` configurado. Comprueba que `api` aparezca como `healthy` y que `/salud` devuelva `OK`. Si el índice está vacío, el primer arranque debe mostrar 41 fragmentos nuevos. Si el servidor no arranca, consulta `docker compose logs --tail 20 api`.
+1. Ejecuta el [arranque del README](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/6942299c9ad1f70c51c49c5b7c080f62598ebd9e/README.md#ejecutar-con-docker-compose-r11) desde una copia con `.env` configurado. Comprueba que `api` aparezca como `healthy` y que `/salud` devuelva `OK`. Si el índice está vacío, el primer arranque debe mostrar 41 fragmentos nuevos. Si el servidor no arranca, consulta `docker compose logs --tail 20 api`.
 2. En [Swagger](http://127.0.0.1:8001/docs) ejecuta el ejemplo de cemento. Verifica HTTP 200, una tonelada a la salida de planta y la referencia `CON_declarada.txt`. Ejecuta el ejemplo de bloqueo y verifica HTTP 400 con código `consulta_bloqueada`. Revisa las dos últimas líneas de `logs/registro_rag.jsonl`.
 3. Comprueba que se pueda retirar y recrear el contenedor conservando el índice. Desde la raíz del proyecto, con la misma configuración y sin cambiar el corpus, ejecuta el bloque siguiente.
 
