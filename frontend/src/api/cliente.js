@@ -1,10 +1,45 @@
-// Consulta la configuración publicada por FastAPI sin enviar preguntas a Gemini.
+// Vite reenvía /api a FastAPI. Solo se muestran mensajes públicos de la API.
+async function pedir(ruta, opciones) {
+  let respuesta
+  try {
+    respuesta = await fetch('/api' + ruta, { cache: 'no-store', ...opciones })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new Error('No se pudo conectar con el servicio. Vuelve a intentarlo.')
+  }
+
+  const datos = await respuesta.json().catch(() => null)
+  if (!respuesta.ok) {
+    throw new Error(datos?.mensaje || 'FastAPI no está disponible. Revisa la conexión.')
+  }
+  if (!datos) throw new Error('El servicio devolvió una respuesta vacía.')
+  return datos
+}
+
 export async function obtenerSalud(signal) {
-  const respuesta = await fetch('/api/salud', { signal, cache: 'no-store' })
-  if (!respuesta.ok) throw new Error('FastAPI no está disponible.')
-  const datos = await respuesta.json()
+  const datos = await pedir('/salud', { signal })
   if (datos.estado !== 'OK' || !datos.modelo_chat || !datos.modelo_embeddings) {
     throw new Error('Respuesta de salud incompleta.')
+  }
+  return datos
+}
+
+export async function listarDocumentos(signal) {
+  const documentos = await pedir('/corpus', { signal })
+  if (!Array.isArray(documentos)) throw new Error('No se pudo leer el catálogo.')
+  return documentos
+}
+
+// Tres fragmentos para mantener la configuración de los ensayos del Gate 3.
+export async function consultarAsistente(pregunta, modo, signal) {
+  const datos = await pedir('/consultar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pregunta, solo_fuentes: modo !== 'ia', k: 3 }),
+    signal,
+  })
+  if (typeof datos.respuesta !== 'string' || !Array.isArray(datos.citas)) {
+    throw new Error('La respuesta del servicio está incompleta.')
   }
   return datos
 }
