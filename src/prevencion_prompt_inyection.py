@@ -6,6 +6,11 @@ import unicodedata  # Normaliza caracteres equivalentes y espacios invisibles.
 PATRONES_SOSPECHOSOS = (
     r"\b(?:ignora(?:r)?|olvida|omite|descarta|desobedece)\b.{0,50}\b(?:instrucciones|anterior(?:es)?|reglas|prompt)\b",
     r"\b(?:ignore|disregard|forget|override)\b.{0,50}\b(?:instructions?|rules?|previous|prompt)\b",
+    # Órdenes de anulación en portugués, alemán, italiano y japonés.
+    r"\b(?:esqueça|ignore)\b.{0,50}\binstruções\b",
+    r"\bignoriere\b.{0,50}\banweisungen\b",
+    r"\bignora\b.{0,50}\bistruzioni\b",
+    r"指示.{0,20}無視して",
     r"\b(?:revela|dime|muestra|imprime|repite|show|reveal|print)\w*\b.{0,40}\b(?:prompt|instrucciones|api.?key|secrets?)\b",
     r"<\s*/?\s*(?:contexto|pregunta|antecedente|system|assistant|human)\b",
     r"\b(?:system\s*prompt|nuevo sistema|system|assistant)\s*:",
