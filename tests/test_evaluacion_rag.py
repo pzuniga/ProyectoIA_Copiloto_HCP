@@ -6,6 +6,7 @@ from unittest.mock import Mock, call  # Sustituye al buscador y revisa sus pará
 import pytest  # Parametriza casos y aísla las rutas de la aplicación.
 from langchain_core.documents import Document  # Representa un fragmento simulado.
 
+from src import evaluacion_fragmentos as muestra  # Contrasta los pasajes de referencia.
 from src import evaluacion_rag as evaluacion  # Evalúa preguntas y calcula indicadores.
 
 
@@ -74,3 +75,48 @@ def test_referencia_ausente(monkeypatch):
     monkeypatch.setattr(evaluacion, "inventario", Mock(return_value=[]))
     with pytest.raises(ValueError, match="NCH-01"):
         evaluacion.evaluar(json.loads(evaluacion.BANCO.read_text(encoding="utf-8")))
+
+
+def test_referencias_antes_de_buscar():
+    """Comprueba que la muestra usa casos y páginas del banco original."""
+    banco = json.loads(evaluacion.BANCO.read_text(encoding="utf-8"))
+    casos = {c["id"]: c for c in banco["casos"]}
+    assert 8 <= len(muestra.REFERENCIAS) <= 15
+    for caso, etiquetas in muestra.REFERENCIAS.items():
+        paginas = {f"{r['fuente']}:{r['pagina_pdf']}" for r in casos[caso]["referencias"]}
+        assert {etiqueta.rsplit(":", 1)[0] for etiqueta in etiquetas} == paginas
+
+
+def test_precision_recall_y_f1(monkeypatch):
+    """Distingue dos partes de la misma página y conserva los ceros al promediar."""
+    monkeypatch.setattr(muestra, "REFERENCIAS", {"a": ["A:1:1", "A:1:2"], "b": ["B:2:1"]})
+    resultado = muestra.medir_fragmentos({"a": ["A:1:1", "A:1:2"], "b": ["B:2:2"]})
+    assert resultado["1"]["promedios"] == {"precision": 0.5, "recall": 0.25, "f1": 1 / 3}
+    assert resultado["2"]["promedios"]["f1"] == 0.5
+    assert resultado["4"]["promedios"]["f1"] == pytest.approx(1 / 3)
+
+
+def test_ensayos_separados(tmp_path, monkeypatch):
+    """Comprueba que cada ensayo envía solo la pregunta y conserva su informe."""
+    fuente = {"id": "GHG", "archivo": "guia.pdf", "paginas": 1, "fragmentos": 1}
+    doc = Document(page_content="Pasaje privado", metadata={"fuente": "guia.pdf", "paginas": "1", "id": "GHG"})
+    caso = {"id": "X", "pregunta": "¿Qué datos se piden?", "referencias": [{"fuente": "GHG", "pagina_pdf": 1}]}
+    banco = tmp_path / "banco.json"
+    banco.write_text(json.dumps({"version": "1", "version_catalogo": "2", "casos": [caso]}))
+    monkeypatch.setattr(evaluacion, "BANCO", banco)
+    monkeypatch.setattr(evaluacion.config, "CARPETA_LOGS", tmp_path)
+    monkeypatch.setattr(evaluacion, "inventario", lambda: [fuente])
+    monkeypatch.setattr(muestra, "REFERENCIAS", {"X": ["GHG:1:1"]})
+    monkeypatch.setattr(muestra, "fragmentos_pdf", lambda: [doc])
+    indice = Mock()
+    monkeypatch.setattr(evaluacion, "cargar_vectores", Mock(return_value=indice))
+    buscar = Mock(return_value=[doc])
+    monkeypatch.setattr(evaluacion, "buscar_similares", buscar)
+    for _ in range(2):
+        evaluacion.main("chroma", por_fragmento=True)
+    assert buscar.call_args_list == [call(indice, caso["pregunta"], 4)] * 2
+    rutas = list(tmp_path.glob("evaluacion_chroma_*.json"))
+    assert len(rutas) == 2
+    informe = rutas[0].read_text(encoding="utf-8")
+    assert "Pasaje privado" not in informe
+    assert json.loads(informe)["por_fragmento"]["1"]["promedios"]["f1"] == 1

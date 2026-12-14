@@ -12,7 +12,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip ch
 # Incluye solo la aplicación y los documentos necesarios para el índice.
 COPY src/*.py ./src/
 COPY api/*.py ./api/
-COPY docs/catalogo_corpus.json ./docs/
+COPY docs/catalogo_corpus.json docs/banco_hcp_v1.json ./docs/
 COPY api/web/ ./api/web/
 
 EXPOSE 8000
