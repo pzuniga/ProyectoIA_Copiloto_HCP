@@ -22,6 +22,18 @@
 
 Se eligió una cadena porque el recorrido es conocido y no hace falta que el modelo decida qué herramienta ejecutar. El buscador aporta las referencias del corpus. Gemini se usa para la redacción y los embeddings con los clientes ya configurados. La sesión conserva solo la última pregunta aceptada en memoria. Los registros no se usan como historial de conversación.
 
+## Elección de modelos, parámetros y herramientas
+
+| Decisión | Motivo y límite |
+|---|---|
+| Gemini 3.6 Flash | Permite generar respuestas breves desde LangChain y recuperar el uso de tokens para estimar el costo. Se comprobó la salida en español en ambos casos. No se realizó una comparación entre modelos. |
+| Gemini Embedding 001 y Chroma | Las consultas y las fichas se representan con el mismo modelo. Chroma permite guardar la colección en disco, filtrar las fichas ficticias y reutilizar los vectores en el siguiente arranque sin desplegar otro servicio. |
+| 600 caracteres por fragmento | Cada ficha de esta versión conserva el texto y el encabezado juntos. Se obtuvieron 41 fragmentos para 41 fichas. |
+| Solapamiento de 80 caracteres | Mantiene una parte de la frase anterior si en el futuro una ficha necesita dividirse. Con las fichas actuales no intervino en la recuperación. |
+| Cuatro fragmentos por defecto | En los dos casos la búsqueda con Gemini recuperó primero la fuente esperada. En la prueba local de mantención apareció segunda. Cuatro permite contrastar fuentes sin incluir las 35 fichas técnicas en el mensaje. Es un valor inicial, con rango de 1 a 8 en la API. |
+| FastAPI, Pydantic y Swagger | El esquema valida la entrada y permite ejecutar los casos desde el navegador. La misma cadena atiende la consola y la API. |
+| Docker Compose y JSONL | Un servicio y un volumen bastan para conservar el índice. El registro por línea se puede revisar desde PowerShell sin instalar un sistema de monitoreo. |
+
 ## Contrato de la API
 
 La ruta de consulta delega en el mismo servicio que usa la consola. La inyección de dependencias permite sustituir el servicio en las pruebas sin conexiones externas. La API admite preguntas de hasta 1.000 caracteres para incluir el caso empresarial de PF03 y limita el número de fragmentos al rango que admite el indexador. Cada solicitud lleva su propio antecedente opcional, por lo que el servicio puede reutilizar el índice sin compartir el historial de los usuarios.
@@ -45,3 +57,5 @@ La [validación de la etapa 3](validacion_etapa_3.md) confirmó la generación c
 En la [etapa 4](validacion_etapa_4.md) se repitieron ambos casos desde Swagger con Gemini. Cada solicitud devolvió HTTP 200 y dejó un registro con estado `respondida`. Las fichas citadas respaldan las dos unidades declaradas en los casos consultados.
 
 La sesión conserva una sola pregunta. En una conversación larga puede perder el producto inicial. En consultas abiertas conviene pedir explícitamente la unidad medible y comprobar que la ficha citada respalda la recomendación.
+
+La [evaluación del RAG](validacion_etapa_5.md) separa la recuperación local de la revisión de respuestas reales. La [prueba con Docker](validacion_etapa_6.md) confirmó el arranque, las consultas y la persistencia. El [índice de evidencias](entrega_gate3.md) reúne los resultados de la entrega.

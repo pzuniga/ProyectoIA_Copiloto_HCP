@@ -1,16 +1,32 @@
 # Copiloto HCP | Gate 3
 
-El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
+**Pablo Zúñiga · Skillnest · Especialización en IA para Roles Emergentes**
 
-**Etapa 6 cerrada (R11).** Docker Compose construyó la imagen y creó el volumen de Chroma. Al recrear el contenedor, el indexador reutilizó las 41 fichas y la API volvió a responder. Desde Swagger en el puerto 8001 se verificaron la consulta de cemento con Gemini, el bloqueo de instrucciones y los dos registros locales. Consulta la [validación de Docker](docs/validacion_etapa_6.md).
+El Copiloto HCP ayuda a empresas chilenas a preparar un estudio de huella de carbono de producto. Responde preguntas sobre unidades, límites y datos de actividad. Cada respuesta técnica incluye el fragmento citado, su fuente, la sección y las páginas de referencia. El cálculo de emisiones queda fuera de esta entrega.
 
-**Etapa 5 cerrada.** En la [evaluación del RAG](docs/validacion_etapa_5.md) se verificaron dos casos de control. La ficha esperada apareció entre los cuatro primeros resultados en ambos casos. Las dos respuestas reales de Gemini citaron el pasaje correspondiente. Pasaron las 37 pruebas automatizadas.
+[**Ver la demostración en MP4 (2 min 23 s)**](docs/demo_copiloto_hcp.mp4) · [Evidencias R1 a R13 y guion](docs/entrega_gate3.md) · [Evaluación del RAG](docs/validacion_etapa_5.md)
 
-**Etapa 4 cerrada.** Las consultas de cemento gris y mantención minera devolvieron HTTP 200 desde Swagger con Gemini. Las dos respuestas citaron la ficha esperada y sus métricas coincidieron con el registro local. Pasaron las 37 pruebas automatizadas, incluidas 16 de la API. La [matriz de la API](docs/validacion_etapa_4.md) detalla los resultados y los tiempos.
+La demostración presenta extractos de las ejecuciones reales de Docker, Swagger y el registro local del 14 de diciembre de 2026. Tiene narración sintética en español. Si GitHub no reproduce el MP4 en la página del archivo, usa **Download raw file** para abrirlo en tu equipo.
 
-**Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
+## Casos de uso
 
-**Etapa 2 completada.** El indexador guardó 41 fichas de HuellaChile v2 en Chroma con embeddings de Gemini. Al repetir la carga, las 41 permanecieron sin cambios. Las búsquedas sobre cemento y mantención minera recuperaron la ficha esperada en primer lugar. La [evidencia de R6](docs/evidencia_R6.md) distingue las búsquedas con Gemini de las pruebas locales.
+| Pregunta | Qué comprobar |
+|---|---|
+| ¿Qué unidad declarada corresponde al cemento gris a la salida de planta? | La respuesta identifica 1 tonelada a la salida de planta y cita [la ficha de construcción](docs/corpus/CON_declarada.txt). |
+| ¿Qué unidad declarada se usa para el servicio de mantención en minería? | La respuesta propone una hora de mantención ejecutada y permite contrastar las condiciones del contrato con [la ficha de servicios](docs/corpus/MIN_servicio.txt). |
+
+Las unidades son ejemplos de las guías sectoriales. Antes de usarlas hay que comprobar la regla de categoría, el alcance del estudio y las condiciones de entrega. En los dos casos se recuperó la ficha esperada entre los cuatro primeros resultados. La evaluación se limita a esas preguntas.
+
+## Obtener una copia del proyecto
+
+Si ya tienes el repositorio, abre PowerShell en su carpeta raíz. Para obtenerlo por primera vez con Git, ejecuta estos comandos.
+
+```powershell
+git clone https://github.com/pzuniga/ProyectoIA_Copiloto_HCP.git
+Set-Location ProyectoIA_Copiloto_HCP
+```
+
+El método recomendado para repetir la demostración es Docker. La instalación local con Python permite ejecutar las pruebas sin consumir cuota de Gemini.
 
 ## Ejecutar con Docker Compose (R11)
 
@@ -40,7 +56,19 @@ Get-Content -LiteralPath .\logs\registro_rag.jsonl -Encoding UTF8 -Tail 2
 
 Para detener y retirar el contenedor usa `docker compose down`. El volumen `indice_hcp` conserva los vectores y la carpeta local `logs` conserva el registro. Evita la opción `-v` si quieres mantener el índice.
 
-## Verificar el entorno existente en Windows
+## Instalación local con Python (alternativa a Docker)
+
+Usa Python 3.12 de 64 bits. Si el comando `py -3.12` no está registrado, sustituye esa parte por la ruta a tu intérprete Python 3.12. Abre PowerShell en la raíz de la copia.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+```
+
+La ejecución local se comprobó con Python 3.12.14. Para probar el RAG con Gemini completa `.env`. Para ejecutar pytest puedes dejar la clave vacía.
+
+## Pruebas en Windows (R8)
 
 Desde PowerShell, en la carpeta del proyecto, ejecuta estos comandos. Puedes usar el intérprete del entorno directamente, sin activar scripts.
 
@@ -51,18 +79,6 @@ Desde PowerShell, en la carpeta del proyecto, ejecuta estos comandos. Puedes usa
 ```
 
 Las pruebas cubren la configuración, recuperación documental (R6), prompts (R4), seguridad (R5), citas, métricas (R12) y la API (R7). Usan Chroma en un directorio temporal y respuestas simuladas, sin llamadas a Gemini.
-
-## Instalar una copia nueva
-
-Usa Python 3.12 de 64 bits. Si el comando `py -3.12` no está registrado, sustituye esa parte por la ruta a tu intérprete Python 3.12. Abre PowerShell en la raíz de la copia.
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
-```
-
-Ejecuta después los tres comandos de verificación. El entorno de trabajo se preparó con Python 3.12.14 y paquetes disponibles en la caché local. La instalación desde el índice público queda pendiente de comprobación.
 
 ## Indexar y buscar sin conexión (R6)
 
@@ -168,6 +184,16 @@ Get-Content -LiteralPath .\logs\registro_rag.jsonl -Encoding UTF8 -Tail 1 | Conv
 
 La consulta de prueba debe terminar con el aviso de bloqueo y código de salida 1. El registro debe mostrar `bloqueada`, sin búsqueda ni generación. Para consultas válidas comprueba la fecha, las latencias, los tokens y el costo estimado. Usa datos ficticios para la demostración. El [detalle de las decisiones y pruebas](docs/decisiones_tecnicas.md) explica los límites de estos controles.
 
+## Arquitectura y flujo de consulta (R9)
+
+![Arquitectura del Copiloto HCP con indexador, Chroma, FastAPI, LangChain, Gemini y registro local](docs/arquitectura.png)
+
+Durante el arranque, la aplicación sincroniza las fichas del corpus con el volumen de Chroma. Después, cada consulta utiliza el índice existente. El servicio de embeddings recibe el texto de búsqueda y el modelo de chat recibe la pregunta, el antecedente opcional y los fragmentos filtrados. Utiliza datos ficticios o información que puedas compartir con el proveedor.
+
+![Flujo de una consulta desde la validación de Pydantic hasta la respuesta, con bloqueo, aclaraciones y errores](docs/flujo_consulta.png)
+
+El flujo muestra las principales alternativas de una consulta. Un rechazo de Pydantic ocurre antes de entrar en la cadena. Los intentos que llegan a ella se registran, incluidos los bloqueados. Una aclaración puede devolver HTTP 200 sin citas. Consulta los [códigos de error](docs/validacion_etapa_4.md) y las [decisiones técnicas](docs/decisiones_tecnicas.md).
+
 ## Decisiones de diseño
 
 El Copiloto HCP combina una cadena de pasos con recuperación documental (RAG). Para una consulta sobre la unidad declarada del cemento, por ejemplo, la cadena busca los fragmentos pertinentes de la guía de construcción antes de generar la respuesta. Como la secuencia está definida de antemano, el flujo puede ejecutarse sin un agente.
@@ -190,7 +216,7 @@ Cada clase, función o método incluye una cadena de documentación breve que ex
 
 ## Seguimiento con Git
 
-La rama `main` conserva un punto de control por etapa. El commit `e055c6c` corresponde al estado conjunto de las etapas 1 y 2. El ZIP solo contiene archivos de trabajo. Para revisar el historial, usa el repositorio local original.
+La rama `main` conserva el historial de desarrollo. El commit `e055c6c` corresponde a las etapas 1 y 2.
 
 ```powershell
 git status -sb
@@ -199,11 +225,8 @@ git diff --stat e055c6c HEAD
 git show --stat HEAD
 ```
 
-Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecciona los archivos que corresponden con `git add` y comprueba `git diff --cached --stat` antes de crear el commit. El mensaje debe indicar la etapa, la funcionalidad y los requisitos cubiertos. Publica con `git push` solo tras vincular el repositorio remoto. Quedan fuera las credenciales, las bases regenerables y los registros locales.
+## Alcance y mejoras posteriores al Gate 3
 
-## Próximas etapas
+En las [pruebas abiertas](docs/validacion_etapa_3.md) se observaron dos limitaciones. Al preparar un estudio, la respuesta puede describir el servicio sin precisar una unidad medible. En conversaciones largas puede perderse el producto inicial. Conviene incluir el producto, el sector y el límite del estudio en la pregunta.
 
-1. Completar la documentación y los diagramas de arquitectura y flujo de consulta.
-2. Grabar el video de hasta cinco minutos, enlazarlo en el README y revisar las evidencias de R1 a R13.
-
-El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.
+Las siguientes mejoras son precisar las unidades en consultas abiertas, conservar el contexto entre turnos, ampliar la evaluación con el banco de preguntas y reducir la latencia de generación. El cálculo de emisiones, la integración con Atlas GEI, la interfaz propia y los agentes quedan para versiones posteriores.
