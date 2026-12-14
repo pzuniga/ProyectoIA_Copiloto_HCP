@@ -9,7 +9,7 @@
 | R5 | Roles separados, contexto delimitado y detección previa de instrucciones sospechosas en preguntas y fragmentos. | El bloqueo por consola ocurre antes de la búsqueda. También se verifica que no se llame al modelo si todas las fichas se descartan. |
 | R6 | Las búsquedas técnicas excluyen los seis casos ficticios. Los fragmentos conservan el archivo, la sección y las páginas. | [Evidencia de indexación y búsqueda](evidencia_R6.md). |
 | R8 | Pytest usa una base temporal y un modelo simulado. | Pruebas de R4, R5 y R6 disponibles. Falta probar R7 cuando se incorpore la API. |
-| R12 | Cada intento de consulta genera una línea JSONL, incluidos los bloqueos y errores. | Se verifican estados, tiempos, consumo, costos y ocultación básica de datos. Falta comprobar los valores de una generación real. |
+| R12 | Cada intento de consulta genera una línea JSONL, incluidos los bloqueos y errores. | Se verifican estados, tiempos, consumo, costos y ocultación básica de datos. Se cotejaron ocho registros de consola, incluidas siete llamadas reales al modelo. |
 
 ## Cómo se forma una respuesta
 
@@ -33,4 +33,6 @@ Los patrones de seguridad cubren intentos frecuentes y no garantizan detectar to
 
 ## Estado de la comprobación
 
-Se aprobaron 21 pruebas locales, incluidas las consultas sobre cemento y mantención con Chroma y generación simulada. La prueba manual de inyección registró el estado `bloqueada` y cero tokens de chat. La consulta real sobre cemento se detuvo durante la búsqueda por un error de resolución DNS. El servicio no llegó a generar texto. Sigue pendiente contrastar las dos respuestas reales y sus métricas desde una terminal con conexión.
+La [validación de la etapa 3](validacion_etapa_3.md) confirmó la generación con Gemini en PowerShell para los dos casos de control. La cadena bloqueó la entrada de prueba antes de iniciar la búsqueda. El costo calculado con los tokens de entrada y salida coincide con los registros. Las 21 pruebas automatizadas se aprobaron sin llamadas externas.
+
+La sesión conserva una sola pregunta. En una conversación larga puede perder el producto inicial. En consultas abiertas conviene pedir explícitamente la unidad medible y comprobar que la ficha citada respalda la recomendación.

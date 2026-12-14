@@ -2,7 +2,7 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
-**Etapa 3.** La cadena RAG se ejecuta desde la consola. Se verificaron los mensajes, la búsqueda local, el bloqueo de instrucciones, las citas y las métricas con respuestas simuladas. La ejecución completa con el modelo de chat está pendiente de validación desde un entorno con conexión a Gemini.
+**Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
 
 **Etapa 2 completada.** El indexador guardó 41 fichas de HuellaChile v2 en Chroma con embeddings de Gemini. Al repetir la carga, las 41 permanecieron sin cambios. Las búsquedas sobre cemento y mantención minera recuperaron la ficha esperada en primer lugar. La [evidencia de R6](docs/evidencia_R6.md) distingue las búsquedas con Gemini de las pruebas locales.
 
@@ -48,7 +48,7 @@ El modo `--local` compara frecuencias de palabras en una colección de prueba en
 
 ## Configurar Gemini
 
-Completa `GEMINI_API_KEY` en el archivo local `.env` o define la variable en el entorno. El archivo `.env.example` se distribuye sin credenciales. Evita guardar claves reales en archivos versionados. Se comprobó el servicio de embeddings. La consulta completa también requiere acceso al modelo de chat.
+Completa `GEMINI_API_KEY` en el archivo local `.env` o define la variable en el entorno. El archivo `.env.example` se distribuye sin credenciales. Evita guardar claves reales en archivos versionados. Se comprobaron los servicios de embeddings y chat desde PowerShell.
 
 Con la clave y conexión disponibles, ejecuta el indexador sin `--local`. Gemini recibe los fragmentos nuevos y el texto de cada búsqueda para generar sus vectores. Estas operaciones pueden consumir cuota. La colección de Gemini permanece separada de la prueba local.
 
@@ -126,8 +126,7 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Verificar las dos respuestas de chat reales, sus citas y el consumo informado por Gemini.
-2. Exponer el servicio en FastAPI y completar las pruebas sin llamadas al modelo.
-3. Verificar Docker Compose, documentación, diagramas y video de hasta cinco minutos.
+1. Exponer el servicio en FastAPI y completar las pruebas de la API sin llamadas al modelo.
+2. Verificar Docker Compose, documentación, diagramas y video de hasta cinco minutos.
 
 El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.
