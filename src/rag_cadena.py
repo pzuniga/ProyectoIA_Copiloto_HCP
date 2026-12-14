@@ -7,6 +7,7 @@ from html import escape  # Mantiene el texto del usuario dentro de sus delimitad
 from time import perf_counter  # Mide la duración completa de la consulta.
 
 from src import config  # Define los parámetros predeterminados.
+from src.errores_gemini import ERRORES_GEMINI, codigo_proveedor, mensaje_gemini  # Diagnóstico seguro.
 from src.indice_pdf import buscar_pdf  # Recupera texto y páginas del índice local.
 from src.llm import obtener_modelo_chat  # Crea el cliente de generación cuando se necesita.
 from src.metricas import guardar_jsonl, medir, resumir_uso  # Registra duración, tokens y costo.
@@ -48,15 +49,17 @@ class ServicioRAG:
             "chunks_descartados": 0,
         }
         estado = "error"
+        etapa = "seguridad"
         try:
-            with medir(tiempos, "seguridad"):
+            with medir(tiempos, etapa):
                 validar_pregunta(pregunta)
                 if antecedente:
                     validar_pregunta(antecedente)
                 if type(k) is not int or not 1 <= k <= 8:
                     raise ValueError("k debe ser un entero entre 1 y 8.")
 
-            with medir(tiempos, "busqueda"):
+            etapa = "busqueda"
+            with medir(tiempos, etapa):
                 consulta = f"{antecedente} {pregunta}".strip()
                 if self.vector_store is not None and not solo_fuentes:
                     metricas["buscador"] = "chroma"
@@ -69,7 +72,8 @@ class ServicioRAG:
                     metricas["buscador"] = "sqlite"
                     documentos = buscar_pdf(consulta, k)
 
-            with medir(tiempos, "armado_prompt"):
+            etapa = "armado_prompt"
+            with medir(tiempos, etapa):
                 seguros = filtrar_documentos(documentos)
                 metricas["chunks_descartados"] = len(documentos) - len(seguros)
                 contexto, referencias = formatear_contexto(seguros)
@@ -85,7 +89,8 @@ class ServicioRAG:
                 respuesta = ("Revisa los fragmentos recuperados." if citas else
                              "No encontré coincidencias. Prueba con otras palabras.")
             elif seguros:
-                with medir(tiempos, "generacion"):
+                etapa = "generacion"
+                with medir(tiempos, etapa):
                     modelo = self.modelo if self.modelo is not None else obtener_modelo_chat()
                     metricas["tokens"], metricas["costo_estimado_usd"] = None, None
                     mensaje = modelo.invoke(mensajes)
@@ -107,6 +112,11 @@ class ServicioRAG:
             }
         except IntentoDeInyeccionError:
             estado = "bloqueada"
+            raise
+        except Exception as error:
+            metricas["etapa_error"] = etapa
+            metricas["tipo_error"] = type(error).__name__
+            metricas["codigo_http_proveedor"] = codigo_proveedor(error)
             raise
         finally:
             metricas["tiempo_total_ms"] = round((perf_counter() - inicio) * 1000, 3)
@@ -142,6 +152,11 @@ def main() -> None:
             if not args.conversar:
                 parser.exit(1, f"{error}\n")
             print(error)
+        except ERRORES_GEMINI as error:
+            mensaje = mensaje_gemini(error)
+            if not args.conversar:
+                parser.exit(1, mensaje + "\n")
+            print(mensaje)
         except ValueError:
             parser.exit(1, "Verifica la pregunta, el valor de k (1 a 8) y la configuración.\n")
         except Exception:

@@ -7,12 +7,14 @@ from unittest.mock import Mock, patch  # Sustituye los servicios externos y veri
 import pytest  # Ejecuta los escenarios y comprueba los errores esperados.
 from langchain_core.documents import Document  # Representa una ficha de prueba.
 from langchain_core.messages import AIMessage  # Simula la salida de Gemini.
+from google.genai.errors import ClientError  # Simula el código original del proveedor.
+from langchain_google_genai.chat_models import GoogleAPIError, GoogleRateLimitError  # Fallos del chat.
 
 from src import config  # Aísla los registros del entorno real.
 from src.metricas import calcular_costo  # Verifica el costo unitario de la generación.
 from src.prevencion_prompt_inyection import IntentoDeInyeccionError  # Comprueba el bloqueo.
 from src.prompts import SIN_INFORMACION  # Respuesta esperada sin respaldo.
-from src.rag_cadena import ServicioRAG  # Ejecuta la cadena completa.
+from src.rag_cadena import ServicioRAG, main  # Ejecuta la cadena y la consola.
 from src.rag_indexer import indexar_corpus  # Crea una base temporal con el corpus real.
 
 
@@ -87,6 +89,7 @@ def test_bloqueo_antes_de_buscar(servicio, ataque):
     servicio.modelo.invoke.assert_not_called()
     registro, = registros()
     assert registro["estado"] == "bloqueada"
+    assert "etapa_error" not in registro
     assert registro["tokens"]["total"] == registro["costo_estimado_usd"] == 0
 
 
@@ -147,8 +150,43 @@ def test_fallo_y_privacidad(servicio):
         servicio.consultar("Contacto prueba@example.test, token=ejemplo_privado")
     registro, = registros()
     assert registro["estado"] == "error"
+    assert registro["etapa_error"] == "busqueda"
+    assert registro["tipo_error"] == "ConnectionError"
+    assert registro["codigo_http_proveedor"] is None
+    servicio.modelo.invoke.assert_not_called()
     assert "example.test" not in registro["pregunta"]
     assert "ejemplo_privado" not in registro["pregunta"]
+
+
+@pytest.mark.parametrize("fallo,codigo,texto", [
+    (GoogleAPIError(503, {"message": "reservado"}), 503, "HTTP 503"),
+    (GoogleRateLimitError("reservado"), 429, "límite de uso"),
+    (TimeoutError("reservado"), None, "tiempo de espera"),
+    (ConnectionError("reservado"), None, "conexión"),
+])
+def test_fallo_generacion_en_consola(servicio, fallo, codigo, texto, capsys):
+    """Simula fallos tras recuperar evidencia sin transmitir datos ni guardar secretos."""
+    if codigo == 429:
+        fallo.__cause__ = ClientError(429, {"message": "reservado"})
+    ficha = Document(page_content="Evidencia privada", metadata={"fuente": "unidad.txt"})
+    servicio.vector_store.as_retriever.return_value.invoke.return_value = [ficha]
+    servicio.modelo.invoke.side_effect = fallo
+    with patch("src.rag_cadena.obtener_servicio_rag", return_value=servicio), \
+            patch("sys.argv", ["rag_cadena", "¿Qué datos se requieren?", "--k", "3"]), \
+            pytest.raises(SystemExit) as salida:
+        main()
+    assert salida.value.code == 1
+    servicio.modelo.invoke.assert_called_once()
+    consola = capsys.readouterr()
+    assert texto in consola.err and not consola.out
+    registro, = registros()
+    assert registro["estado"] == "error" and registro["etapa_error"] == "generacion"
+    assert registro["tipo_error"] == type(fallo).__name__
+    assert registro["codigo_http_proveedor"] == codigo
+    assert registro["tokens"] is None and registro["costo_estimado_usd"] is None
+    assert registro["tiempo_total_ms"] >= registro["tiempo_ms"]["generacion"]
+    for dato in ("reservado", "Evidencia privada"):
+        assert dato not in consola.err and dato not in str(registro)
 
 
 def test_tarifas():
