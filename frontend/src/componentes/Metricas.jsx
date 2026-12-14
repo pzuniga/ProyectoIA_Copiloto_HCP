@@ -3,6 +3,18 @@ import { duracion, numero } from '../utilidades/respuesta.js'
 // El detalle de generación está incluido en el tiempo total.
 function Metricas({ datos, local }) {
   if (!datos) return null
+  if (datos.buscador === 'memoria') {
+    return (
+      <details className="metricas">
+        <summary>Detalles de la consulta</summary>
+        <p>Respuesta local basada en tus mensajes. Sin búsqueda documental ni llamadas a Gemini.</p>
+        <dl>
+          <div><dt>Intercambios previos</dt><dd>{numero(datos.turnos_previos)}</dd></div>
+          <div><dt>Tokens de chat</dt><dd>0</dd></div>
+        </dl>
+      </details>
+    )
+  }
   const tiempos = datos.tiempo_ms ?? {}
   const buscadores = { sqlite: 'SQLite', chroma: 'Chroma' }
   const filas = [

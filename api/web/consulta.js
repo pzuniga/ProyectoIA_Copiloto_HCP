@@ -6,6 +6,17 @@ const resultado = document.querySelector("#resultado");
 const sugerencias = document.querySelector("#sugerencias");
 const ejemplos = document.querySelectorAll("[data-pregunta]");
 
+// Distingue los datos aportados por el usuario de los resultados documentales.
+const titulosCaso = {
+  caso_declarado: "Tu caso",
+  caso_recordado: "Según tu conversación",
+  caso_pendiente: "Falta identificar el producto",
+};
+
+function textoVisible(texto) {
+  return texto.replaceAll("**", "").replace(/^\*\s+/gm, "• ");
+}
+
 // Cada pestaña conserva hasta cinco intercambios por modo, únicamente en memoria.
 const conversaciones = {local: [], ia: []};
 const maxTurnos = 5;
@@ -21,12 +32,10 @@ function mostrarHistorial() {
     const titulo = document.createElement("summary");
     titulo.textContent = turno.pregunta;
     const texto = document.createElement("p");
-    texto.textContent = turno.respuesta;
+    texto.textContent = textoVisible(turno.respuesta);
     fila.append(titulo, texto);
     for (const cita of turno.citas) {
-      const fuente = document.createElement("small");
-      fuente.textContent = "[" + cita.numero + "] " + cita.fuente + " · pág. " + cita.paginas;
-      fila.append(fuente, fragmento(cita.fragmento, turno.pregunta));
+      fila.append(panelCita(cita, turno.pregunta));
     }
     historial.append(fila);
   }
@@ -78,11 +87,12 @@ function mostrarMetricas(datos) {
   const lista = panel.querySelector("dl");
   lista.replaceChildren();
   const filas = [
-    ["Buscador", datos.buscador === "chroma" ? "Chroma" : "SQLite"],
+    ["Buscador", {chroma: "Chroma", sqlite: "SQLite", memoria: "Conversación local"}[datos.buscador] ?? "Sin datos"],
     ["Intercambios previos", datos.turnos_previos ?? 0],
     ["Tiempo total", (datos.tiempo_total_ms / 1000).toLocaleString("es-CL", {maximumFractionDigits: 3}) + " s"],
     ["Tiempo de búsqueda", datos.tiempo_ms.busqueda + " ms"]
   ];
+  if (datos.buscador === "memoria") filas.push(["Tokens de chat", 0]);
   if (datos.buscador === "chroma" || datos.tiempo_ms.generacion > 0) {
     filas.push(["Prompt", datos.version_prompt], ["Tiempo de generación", datos.tiempo_ms.generacion + " ms"],
       ["Tokens por historial (aprox.)", datos.tokens_historial_estimados ?? 0],
@@ -99,22 +109,26 @@ function mostrarMetricas(datos) {
   }
 }
 
+// Cada fuente se abre por separado para mantener legible el historial.
+function panelCita(cita, pregunta) {
+  const detalle = document.createElement("details");
+  const titulo = document.createElement("summary");
+  const archivo = document.createElement("small");
+  titulo.textContent = "[" + cita.numero + "] " + (cita.seccion || cita.fuente) + " · pág. " + cita.paginas;
+  archivo.textContent = cita.fuente;
+  detalle.append(titulo, fragmento(cita.fragmento, pregunta), archivo);
+  return detalle;
+}
+
 // Conserva los números de cita que asignó la cadena.
 function presentar(datos, local, texto) {
   const lista = document.querySelector("#citas");
   lista.replaceChildren();
-  document.querySelector("#titulo").textContent = local ? "Resultados en PDF" : "Respuesta";
+  document.querySelector("#titulo").textContent = titulosCaso[datos.metricas.estado] ??
+    (local ? "Resultados en PDF" : "Respuesta");
   const respuesta = document.querySelector("#respuesta");
-  respuesta.textContent = local && datos.citas.length ? "" : datos.respuesta.replaceAll("**", "").replace(/^\*\s+/gm, "• ");
-  for (const cita of datos.citas) {
-    const detalle = document.createElement("details");
-    const titulo = document.createElement("summary");
-    const archivo = document.createElement("small");
-    titulo.textContent = "[" + cita.numero + "] " + cita.seccion + " · pág. " + cita.paginas;
-    archivo.textContent = cita.fuente;
-    detalle.append(titulo, fragmento(cita.fragmento, texto), archivo);
-    lista.append(detalle);
-  }
+  respuesta.textContent = local && datos.citas.length ? "" : textoVisible(datos.respuesta);
+  for (const cita of datos.citas) lista.append(panelCita(cita, texto));
   mostrarMetricas(datos.metricas);
   resultado.hidden = false;
   document.querySelector("#titulo").focus({preventScroll: true});

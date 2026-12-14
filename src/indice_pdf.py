@@ -119,16 +119,25 @@ def fragmentos_pdf() -> list[Document]:
 
 
 def buscar_pdf(pregunta: str, k: int) -> list[Document]:
-    """Busca palabras completas, ignora tildes y devuelve fragmentos con su página."""
+    """Busca palabras completas y conserva las frases con categorías numeradas."""
+    return buscar_expresion(expresion_pdf(pregunta), k)
+
+
+def expresion_pdf(pregunta: str) -> str:
+    """Construye una expresión FTS5 con términos de la pregunta y categorías numeradas."""
     palabras = re.findall(r"[^\W_]+", pregunta.casefold())
     terminos = dict.fromkeys(p for p in palabras if len(p) >= 3 and p not in COMUNES)
     # FTS5 puntúa la frase completa sin buscar números sueltos en todas las páginas.
     for nombre, numero in zip(palabras, palabras[1:]):
         if nombre in {"categoría", "categoria"} and numero.isdecimal():
             terminos[f"{nombre} {numero}"] = None
-    if not terminos:
+    return " OR ".join(f'"{p}"' for p in terminos)
+
+
+def buscar_expresion(expresion: str, k: int) -> list[Document]:
+    """Consulta FTS5 con una expresión construida solo a partir de términos validados."""
+    if not expresion:
         return []
-    expresion = " OR ".join(f'"{p}"' for p in terminos)
     with closing(abrir_indice()) as db:
         filas = db.execute("""
             SELECT texto, fuente, archivo, titulo, pagina FROM fragmentos

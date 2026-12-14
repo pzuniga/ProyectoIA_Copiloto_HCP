@@ -6,7 +6,7 @@
 
 [**Ver video v3 (4 min 45 s)**](docs/demo_gate3_mejorado_v3.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v3.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v3.zip)
 
-El Copiloto permite consultar ocho PDF y contrastar cada respuesta con la página citada. El [QR del video](docs/qr_repositorio.png) abre `main`, que conserva la entrega académica. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) sigue disponible en el historial.
+El Copiloto permite consultar ocho PDF y contrastar cada respuesta técnica con la página citada. El [QR del video](docs/qr_repositorio.png) abre `main`, que conserva la entrega académica. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) sigue disponible en el historial.
 
 **Para evaluar el proyecto sin PDF ni clave**, sigue la [comprobación con las 41 fichas incluidas](#comprobar-el-proyecto-sin-pdf-ni-clave). Esta prueba usa Chroma y un modelo simulado.
 
@@ -22,7 +22,9 @@ Consulta el [informe de ensayos y comprobación de Docker](docs/cierre_gate3_mej
 
 ## Conversación temporal
 
-En **Buscar en PDF**, consulta «¿Qué unidad declarada corresponde al cemento gris a la salida de planta?» y luego «¿Y qué límites debería considerar?». Abre **Consultas anteriores** para revisar las referencias de cada intercambio. **Nueva conversación** o recargar la página elimina los dos historiales de la pestaña. Los registros técnicos de preguntas permanecen en el equipo.
+En **Buscar en PDF**, escribe «Estoy desarrollando una HCP de cemento gris a la salida de planta». Envíalo y luego pregunta «¿Cuál es mi unidad declarada?» y «¿Qué producto estoy evaluando?» por separado. La primera pregunta recupera fuentes y la segunda recuerda tu declaración sin gastar tokens. Para obtener una respuesta técnica redactada, repite la secuencia en **Con Gemini**. Cada modo tiene su propio historial.
+
+Abre **Consultas anteriores** para revisar las referencias de cada intercambio. **Nueva conversación** o recargar la página elimina los dos historiales de la pestaña. Los registros técnicos de preguntas permanecen en el equipo.
 
 En la consola usa `python -m src.rag_cadena --conversar --solo-fuentes` y escribe `/nueva` para cambiar de caso. Cada cliente mantiene su propia memoria. FastAPI sigue atendiendo cada petición de forma independiente.
 
@@ -35,7 +37,7 @@ Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinc
 
 ## Validaciones de desarrollo
 
-La última ejecución local aprobó 107 pruebas de Python y 17 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) describen la entrega académica. La [ampliación de la cadena](docs/memoria_nivel_2.md) documenta el cambio posterior.
+La última ejecución local aprobó 113 pruebas de Python y 18 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) describen la entrega académica. La [ampliación de la cadena](docs/memoria_nivel_2.md) documenta el cambio posterior.
 
 En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [conservar el número de categoría](docs/continuidad_gate3.md). Chroma obtuvo 92,5 % en el ensayo previo. Estas cifras miden recuperación de páginas, no exactitud de las respuestas.
 
@@ -102,7 +104,7 @@ npm.cmd run dev
 El acordeón **Documentos disponibles** muestra la cobertura del índice. Elige un ejemplo o escribe una pregunta y pulsa **Consultar**. Usa Mayús + Enter para insertar un salto de línea.
 
 - **Buscar en PDF** es el modo inicial de la interfaz. Busca localmente y muestra los extractos, el nombre del archivo y la página física. Funciona sin clave.
-- **Con Gemini** envía al proveedor la pregunta, hasta cinco intercambios previos de ese modo, los fragmentos seleccionados y las instrucciones para redactar la respuesta con citas. Requiere conexión y `GEMINI_API_KEY` en `.env`. Puede generar costos. Úsalo solo con documentos que puedas compartir con el proveedor.
+- **Con Gemini** resuelve localmente la declaración y el recuerdo del producto cuando reconoce esas frases. Para responder consultas técnicas envía al proveedor la pregunta, hasta cinco intercambios previos de ese modo, los fragmentos seleccionados y las instrucciones para redactar la respuesta con citas. Requiere conexión y `GEMINI_API_KEY` en `.env`. Puede generar costos. Úsalo solo con documentos que puedas compartir con el proveedor.
 
 Los PDF, el índice en `datos/indice`, la clave y los registros de `logs/` quedan fuera de Git. El registro incluye la pregunta y las métricas. Evita introducir datos sensibles. El servicio está pensado para uso local.
 

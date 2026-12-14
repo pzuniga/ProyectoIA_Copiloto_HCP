@@ -171,7 +171,7 @@ function Asistente() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
           </button>
         </div>
-        {modo === 'ia' && <small id="aviso">Gemini recibe tu pregunta, el historial reciente de este modo y los fragmentos seleccionados.</small>}
+        {modo === 'ia' && <small id="aviso">En las consultas técnicas, Gemini recibe tu pregunta, el historial reciente de este modo y los fragmentos seleccionados.</small>}
       </form>
       <small id="memoria">Se conservan los últimos cinco intercambios por modo. Al recargar o reiniciar se borran ambos historiales de la pestaña.</small>
       {cargando && (

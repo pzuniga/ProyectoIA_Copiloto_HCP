@@ -1,6 +1,6 @@
 # React y Vite | Conversación temporal
 
-React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. «Con Gemini» comparte con el proveedor la pregunta, el historial reciente de ese modo y los pasajes seleccionados. Puede generar costos. La [memoria de nivel 2](../docs/memoria_nivel_2.md) se mantiene en la pestaña. Las credenciales permanecen en FastAPI.
+React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. En «Con Gemini», la declaración y el recuerdo del producto se resuelven localmente cuando se reconocen. Para generar respuestas técnicas se comparten con el proveedor la pregunta, el historial reciente de ese modo y los pasajes seleccionados. Puede generar costos. La [memoria de nivel 2](../docs/memoria_nivel_2.md) se mantiene en la pestaña. Las credenciales permanecen en FastAPI.
 
 ## Cómo ejecutar en Windows
 

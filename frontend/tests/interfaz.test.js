@@ -18,6 +18,16 @@ test('Muestra el historial y vincula cada cita al panel de su propio intercambio
   assert.match(inicio, /Nueva conversación/)
   assert.match(inicio, /0\/5/)
   assert.doesNotMatch(inicio, /Consultas anteriores/)
+  const caso = renderToStaticMarkup(createElement(Conversacion, {
+    modo: 'ia',
+    turnos: [{ id: 1, pregunta: 'Mi producto es yeso.', resultado: {
+      respuesta: 'Tomaré como referencia yeso.', citas: [],
+      metricas: { estado: 'caso_declarado', buscador: 'memoria', turnos_previos: 0 },
+    } }],
+  }))
+  assert.match(caso, /Tu caso/)
+  assert.match(caso, /Sin búsqueda documental/)
+  assert.doesNotMatch(caso, /Resultados en PDF|Sin datos|Abrir fuente/)
   const turnos = [1, 2].map(id => ({
     id, pregunta: 'Pregunta ' + id,
     resultado: {

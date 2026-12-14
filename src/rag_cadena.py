@@ -8,10 +8,12 @@ from time import perf_counter  # Mide la duración completa de la consulta.
 
 from src import config  # Define los parámetros predeterminados.
 from src.errores_gemini import ERRORES_GEMINI, codigo_proveedor, mensaje_gemini  # Diagnóstico seguro.
+from src.evidencia_caso import complementar_evidencia  # Contrasta el tema con el producto declarado.
 from src.indice_pdf import buscar_pdf  # Recupera texto y páginas del índice local.
 from src.llm import obtener_modelo_chat  # Crea el cliente de generación cuando se necesita.
 from src.memoria import (
     MAX_RESPUESTA, MAX_TURNOS,  # Acotan la sesión de consola.
+    caso_declarado, caso_para_consulta, respuesta_de_memoria, sin_numeracion,
     consulta_con_contexto, formatear_historial, validar_historial,  # Separan memoria y evidencia.
 )
 from src.metricas import guardar_jsonl, medir, resumir_uso  # Registra duración, tokens y costo.
@@ -68,9 +70,19 @@ class ServicioRAG:
                 if type(k) is not int or not 1 <= k <= 8:
                     raise ValueError("k debe ser un entero entre 1 y 8.")
 
+            # Los datos que acaba de aportar el usuario no requieren acreditación documental.
+            caso = caso_declarado(turnos, antecedente)
+            recuerdo = respuesta_de_memoria(pregunta, caso)
+            if recuerdo:
+                estado, respuesta = recuerdo
+                metricas.update(estado=estado, buscador="memoria", version_prompt="sin_prompt")
+                return {"respuesta": respuesta, "fuentes": [], "citas": [], "metricas": metricas}
+
             etapa = "busqueda"
             with medir(tiempos, etapa):
-                consulta = consulta_con_contexto(pregunta, antecedente, turnos)
+                pregunta_limpia = sin_numeracion(pregunta)
+                caso = caso_para_consulta(pregunta_limpia, turnos, antecedente)
+                consulta = consulta_con_contexto(pregunta_limpia, antecedente, turnos)
                 if self.vector_store is not None and not solo_fuentes:
                     metricas["buscador"] = "chroma"
                     documentos = buscar_similares(self.vector_store, consulta, k)
@@ -81,6 +93,9 @@ class ServicioRAG:
                 else:
                     metricas["buscador"] = "sqlite"
                     documentos = buscar_pdf(consulta, k)
+                # Los almacenes de fichas inyectados no corresponden al índice de PDF.
+                if caso and (self.vector_store is None or solo_fuentes):
+                    documentos = complementar_evidencia(documentos, caso, pregunta_limpia, k)
 
             etapa = "armado_prompt"
             with medir(tiempos, etapa):
@@ -89,7 +104,8 @@ class ServicioRAG:
                 contexto, referencias = formatear_contexto(seguros)
                 if seguros and not solo_fuentes:
                     mensajes, version, extra = preparar_prompt(
-                        contexto, escape(pregunta), escape(antecedente), formatear_historial(turnos)
+                        contexto, escape(pregunta_limpia), escape(antecedente), formatear_historial(turnos),
+                        caso=escape(caso),
                     )
                     metricas["version_prompt"] = version
                     metricas["tokens_historial_estimados"] = extra

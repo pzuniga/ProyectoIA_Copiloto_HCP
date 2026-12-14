@@ -1,5 +1,8 @@
 // El servicio anterior puede omitir el estado. No deducimos el motivo de una abstención.
 export function tituloResultado(local, estado) {
+  if (estado === 'caso_declarado') return 'Tu caso'
+  if (estado === 'caso_recordado') return 'Según tu conversación'
+  if (estado === 'caso_pendiente') return 'Falta identificar el producto'
   if (local) return 'Resultados en PDF'
   const titulos = {
     aclaracion: 'Falta un dato',

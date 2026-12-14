@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient  # Consulta las rutas en memoria.
 from langchain_core.messages import AIMessage  # Representa la respuesta de prueba.
 
 from api.main import app  # Sirve los archivos web y la API.
-from src import config, indice_pdf  # Configura el directorio temporal y construye el índice.
+from src import config, indice_pdf, rag_cadena  # Configura el directorio temporal y construye el índice.
 from src.rag_cadena import ServicioRAG, obtener_servicio_rag  # Sustituye solo la generación.
 
 
@@ -124,3 +124,58 @@ def test_cambio_de_tema_y_pregunta_breve(entorno):
             assert [c["paginas"] for c in datos["citas"]] == ["2"]
             historial.append({"pregunta": pregunta, "respuesta": datos["respuesta"]})
     entorno.modelo.invoke.assert_not_called()
+
+
+@pytest.mark.parametrize("modo", ["local", "sqlite", "chroma"])
+def test_cinco_consultas_numeradas_del_mismo_caso(entorno, monkeypatch, modo, tmp_path):
+    """Reproduce la conversación de prueba con fuentes ficticias y el modelo simulado."""
+    indice_pdf.leer_paginas.return_value = [
+        (1, "Cemento gris. Unidad declarada de referencia para este ejemplo."),
+        (2, "Ficha de cemento. Módulos del ciclo de vida y límites del sistema."),
+        (3, "Cemento. Categorías de insumo, datos de actividad, dato de actividad y fuente habitual."),
+        (4, "Información genérica del sistema de producto."),
+    ]
+    indice_pdf.indexar_pdf()
+    almacen = Mock()
+    buscador = almacen.as_retriever.return_value
+    buscador.invoke.return_value = []
+    cargar = Mock(return_value=almacen)
+    monkeypatch.setattr(rag_cadena, "cargar_vectores", cargar)
+    monkeypatch.setattr(config, "BUSQUEDA_PDF", "sqlite" if modo == "sqlite" else "chroma")
+    entorno.modelo.invoke.return_value = AIMessage(content="Resultado del ejemplo [1].")
+    historial = []
+    with TestClient(app) as cliente:
+        for texto, pagina in [
+            ("1. Estoy desarrollando una HCP de cemento gris a la salida de planta.", None),
+            ("2. ¿Cuál es mi unidad declarada?", "1"),
+            ("3. ¿Qué límites del sistema debería considerar?", "2"),
+            ("4. ¿Qué datos de actividad necesito recopilar?", "3"),
+            ("1. ¿Qué producto estoy evaluando?", None),
+        ]:
+            r = cliente.post("/consultar", json={
+                "pregunta": texto, "historial": historial, "k": 4, "solo_fuentes": modo == "local",
+            })
+            assert r.status_code == 200
+            datos = r.json()
+            assert datos["metricas"]["turnos_previos"] == len(historial)
+            if pagina is None:
+                assert "cemento gris a la salida de planta" in datos["respuesta"]
+                assert not datos["citas"] and datos["metricas"]["tokens"]["total"] == 0
+            else:
+                assert datos["citas"][0]["paginas"] == pagina
+                assert len({c["fragmento"] for c in datos["citas"]}) == len(datos["citas"]) <= 4
+                if modo != "local":
+                    sistema, humano = entorno.modelo.invoke.call_args.args[0].to_messages()
+                    assert "hcp_pdf_v7" == datos["metricas"]["version_prompt"]
+                    assert "cemento gris" not in sistema.content and "decisión práctica" in sistema.content
+                    assert "<caso_usuario>cemento gris a la salida de planta</caso_usuario>" in humano.content
+                    assert "<pregunta>¿" in humano.content
+            historial.append({"pregunta": texto, "respuesta": datos["respuesta"]})
+    assert entorno.modelo.invoke.call_count == (0 if modo == "local" else 3)
+    assert cargar.call_count == buscador.invoke.call_count == (3 if modo == "chroma" else 0)
+    if modo == "chroma":
+        ultima = buscador.invoke.call_args.args[0]
+        assert "cemento gris" in ultima and "datos de actividad" in ultima
+        assert "unidad declarada" not in ultima and "límites" not in ultima
+    lineas = (tmp_path / "registro_rag.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lineas) == 5 and "cemento gris" not in lineas[-1]

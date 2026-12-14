@@ -33,3 +33,11 @@ test('Muestra segundos o milisegundos según la duración', () => {
   assert.equal(duracion(0.002), '0,002 ms')
   assert.equal(duracion(null), 'Sin datos')
 })
+
+test('Identifica el origen conversacional en ambos modos sin presentarlo como un resultado en PDF', () => {
+  for (const local of [true, false]) {
+    assert.equal(tituloResultado(local, 'caso_declarado'), 'Tu caso')
+    assert.equal(tituloResultado(local, 'caso_recordado'), 'Según tu conversación')
+    assert.equal(tituloResultado(local, 'caso_pendiente'), 'Falta identificar el producto')
+  }
+})
