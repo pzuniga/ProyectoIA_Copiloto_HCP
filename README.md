@@ -1,12 +1,19 @@
-# Copiloto HCP | Desarrollo
+# Copiloto HCP | Gate 3 mejorado
 
 **Pablo Zúñiga · Skillnest · Especialización en IA para Roles Emergentes**
 
 Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revisar la página que respalda cada resultado. La [entrega de Gate 3](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main), con las 41 fichas, el video y las evidencias R1 a R13, se conserva en `main`.
 
-## Gate 3 mejorado | Gemini 3.5 Flash-Lite
+## Demostración con Gemini 3.5 Flash-Lite
 
 Consulta la [matriz de cierre y el guion de demostración](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
+
+Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinco preguntas, adáptala a tu producto y pulsa **Consultar**. Las referencias abren el pasaje original. **Detalles de la consulta** muestra tiempos y, cuando se genera una respuesta, tokens y costo estimado.
+
+| Entorno | Acceso | Uso |
+|---|---|---|
+| React y Vite en Windows | [5173](http://127.0.0.1:5173/) | [Guía de desarrollo](frontend/README.md). Vite reenvía las consultas a FastAPI en 8014 |
+| Docker Compose | [8002](http://127.0.0.1:8002/) | FastAPI sirve React y la API en el mismo puerto. [Comprobación de despliegue](docs/cierre_gate3_mejorado.md#comprobar-docker-en-windows) |
 
 ## Validaciones de desarrollo
 
@@ -45,10 +52,18 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe -m src.indice_pdf
-.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8002
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8014
 ```
 
-Abre [Copiloto HCP](http://127.0.0.1:8002/). El botón **Documentos** muestra la cobertura del índice. Elige un ejemplo o escribe una pregunta y pulsa **Consultar**. Usa Mayús + Enter para insertar un salto de línea.
+Mantén abierta la terminal. En otra, desde la raíz, ejecuta los comandos siguientes para abrir [React](http://127.0.0.1:5173/). Necesitas Node.js y npm. El puerto 8014 por sí solo conserva la interfaz anterior de `api/web`.
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+El acordeón **Documentos disponibles** muestra la cobertura del índice. Elige un ejemplo o escribe una pregunta y pulsa **Consultar**. Usa Mayús + Enter para insertar un salto de línea.
 
 - **Buscar en PDF** es el modo inicial de la interfaz. Busca localmente y muestra los extractos, el nombre del archivo y la página física. Funciona sin clave.
 - **Con Gemini** envía al proveedor la pregunta, los fragmentos seleccionados y las instrucciones para redactar la respuesta con citas. Requiere conexión y `GEMINI_API_KEY` en `.env`. Puede generar costos. Úsalo solo con documentos que puedas compartir con el proveedor.
@@ -57,7 +72,7 @@ Los PDF, el índice en `datos/indice`, la clave y los registros de `logs/` queda
 
 ## Ejecutar con Docker
 
-Con los PDF en `datos/pdf` y un archivo `.env` preparado, ejecuta `docker compose up --build` en lugar de iniciar Uvicorn manualmente. Abre la misma dirección del puerto 8002. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
+Con los PDF en `datos/pdf` y un archivo `.env` preparado, ejecuta `docker compose up -d --build --wait api`. Abre [Copiloto HCP](http://127.0.0.1:8002/). Docker compila React con Node 24 y copia solo la interfaz compilada a la imagen Python. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
 
 ## Búsqueda multilingüe opcional en desarrollo
 
@@ -94,7 +109,7 @@ Para R4 y R8, las [pruebas de la cadena](tests/test_rag_cadena.py) comprueban qu
 
 ### Etapa 12.1.5 | Diagnóstico de errores (R7, R8 y R12)
 
-En la revisión de PACT-02 con v4, la respuesta excluyó el peso del envase y recomendó incluir sus emisiones, con cita de la página 28. En GHG-01 fallaron dos consultas durante la generación (221,06 y 244,37 s totales). Solo en la segunda se confirmó HTTP 503 de Gemini. La interpretación de la obligación sigue pendiente.
+En la revisión de PACT-02 con v4, la respuesta excluyó el peso del envase y recomendó incluir sus emisiones, con cita de la página 28. En GHG-01 fallaron dos consultas durante la generación (221,06 y 244,37 s totales). Solo en la segunda se confirmó HTTP 503 de Gemini. El [ensayo posterior con v5](docs/cierre_gate3_mejorado.md) confirmó la obligación en dos de tres intentos.
 
 Cuando falla una consulta, revisa el último registro en PowerShell sin imprimir la pregunta.
 
@@ -110,7 +125,7 @@ La consola y FastAPI usan mensajes predefinidos. La API conserva HTTP 503 para l
 
 Para reproducir el diagnóstico sin llamar al proveedor, ejecuta `python -m pytest -q tests/test_rag_cadena.py tests/test_api.py -k "fallo_generacion or gemini_503 or fallo_y_privacidad"`. Estas pruebas aplican el manejo de excepciones y la medición por etapa del módulo 2 (bloques 12, 20 y 28).
 
-## Verificar la instalación
+## Verificar la instalación en Docker
 
 - [Inventario](http://127.0.0.1:8002/corpus), [salud](http://127.0.0.1:8002/salud) y [Swagger](http://127.0.0.1:8002/docs).
 - En `POST /consultar`, usa `{"pregunta":"¿Qué unidad declarada corresponde al cemento gris a la salida de planta?","solo_fuentes":true}`. La API mantiene la generación con Gemini cuando se omite `solo_fuentes`.

@@ -1,4 +1,4 @@
-# React y Vite | Etapa 14.2.4
+# React y Vite | Etapa 14.2.5
 
 React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. Solo «Con Gemini» envía la pregunta y los pasajes seleccionados al proveedor y puede generar costos. Las credenciales permanecen en FastAPI.
 
@@ -44,4 +44,4 @@ La etapa 14.2.4 usa dos componentes. React pasa el resultado a `Respuesta.jsx` m
 3. `useState` permite mostrar el resultado o un aviso de error. El acordeón HTML muestra la configuración de búsqueda.
 4. Compara [la respuesta del proxy](http://127.0.0.1:5173/api/salud) con [la respuesta directa](http://127.0.0.1:8014/salud). Esto acredita conectividad y configuración. La disponibilidad de Gemini se comprueba por separado.
 
-Para detener Vite usa Ctrl+C. Para comprobar la compilación ejecuta `npm.cmd run build` dentro de `frontend`. La integración del contenido de `dist` en Docker queda para la etapa de despliegue.
+Para detener Vite usa Ctrl+C. Para comprobar la compilación ejecuta `npm.cmd run build` dentro de `frontend`. La compilación usa la base `/web/`. En Docker, FastAPI entrega `dist` desde `api/web` y recibe las solicitudes en `/salud`, `/corpus` y `/consultar` sin el prefijo de Vite. Consulta la [verificación del despliegue](../docs/cierre_gate3_mejorado.md#comprobar-docker-en-windows).
