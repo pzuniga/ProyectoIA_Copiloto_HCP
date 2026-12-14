@@ -15,6 +15,8 @@ from src import config  # Ubica los archivos locales y el índice.
 from src.rag_indexer import VectorStoreVacio  # Comunica un índice ausente a la API.
 
 CATALOGO = config.RAIZ_PROYECTO / "docs/catalogo_corpus.json"
+TAMANO_PDF = 1700
+SOLAPAMIENTO_PDF = 220
 COMUNES = set(
     "que qué del las los para por con una uno cuál cual cuáles cuales como cómo corresponde "
     "sobre según segun son hay usa usar debo debe sería puedo necesito dónde donde entre sus "
@@ -42,7 +44,7 @@ def indexar_pdf() -> list[dict]:
     """Reemplaza el índice en una sola transacción si se procesan todas las fuentes."""
     fuentes = json.loads(CATALOGO.read_text(encoding="utf-8"))["fuentes"]
     archivos = list(config.CARPETA_PDF.glob("*.pdf"))
-    divisor = RecursiveCharacterTextSplitter(chunk_size=1700, chunk_overlap=220)
+    divisor = RecursiveCharacterTextSplitter(chunk_size=TAMANO_PDF, chunk_overlap=SOLAPAMIENTO_PDF)
     config.INDICE_PDF.parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(config.INDICE_PDF)) as db, db:
         db.execute("BEGIN")
@@ -95,6 +97,27 @@ def inventario() -> list[dict]:
         return [dict(fila) for fila in db.execute("SELECT * FROM fuentes ORDER BY id")]
 
 
+def documento_pdf(fila: sqlite3.Row) -> Document:
+    """Conserva la referencia y omite los datos de impresión del pie de la norma."""
+    texto = fila["texto"]
+    if fila["fuente"] == "NCH" and "Copia para uso exclusivo" in texto:
+        texto = texto.partition("Copia para uso exclusivo")[0] + "[Copia de uso exclusivo]"
+    return Document(page_content=texto, metadata={
+        "id": fila["fuente"], "fuente": fila["archivo"],
+        "paginas": str(fila["pagina"]), "seccion": fila["titulo"],
+    })
+
+
+def fragmentos_pdf() -> list[Document]:
+    """Lee los fragmentos en el mismo orden en que se extrajeron de cada página."""
+    with closing(abrir_indice()) as db:
+        filas = db.execute("""
+            SELECT texto, fuente, archivo, titulo, pagina FROM fragmentos
+            JOIN fuentes ON fuentes.id = fragmentos.fuente ORDER BY fragmentos.rowid
+        """)
+        return [documento_pdf(fila) for fila in filas]
+
+
 def buscar_pdf(pregunta: str, k: int) -> list[Document]:
     """Busca palabras completas, ignora tildes y devuelve fragmentos con su página."""
     palabras = re.findall(r"[^\W_]+", pregunta.casefold())
@@ -104,13 +127,11 @@ def buscar_pdf(pregunta: str, k: int) -> list[Document]:
     expresion = " OR ".join(f'"{p}"' for p in terminos)
     with closing(abrir_indice()) as db:
         filas = db.execute("""
-            SELECT texto, archivo, titulo, pagina FROM fragmentos
+            SELECT texto, fuente, archivo, titulo, pagina FROM fragmentos
             JOIN fuentes ON fuentes.id = fragmentos.fuente
             WHERE texto MATCH ? ORDER BY rank, fragmentos.rowid LIMIT ?
         """, (expresion, k))
-        return [Document(page_content=f["texto"], metadata={
-            "fuente": f["archivo"], "paginas": str(f["pagina"]), "seccion": f["titulo"],
-        }) for f in filas]
+        return [documento_pdf(fila) for fila in filas]
 
 
 if __name__ == "__main__":

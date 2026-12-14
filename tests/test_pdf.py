@@ -15,6 +15,7 @@ from src.rag_cadena import ServicioRAG, obtener_servicio_rag  # Sustituye solo l
 @pytest.fixture
 def entorno(tmp_path, monkeypatch):
     """Prepara una fuente ficticia con una página de texto y otra sin texto."""
+    monkeypatch.setattr(config, "BUSQUEDA_PDF", "sqlite")
     monkeypatch.setattr(config, "CARPETA_PDF", tmp_path)
     monkeypatch.setattr(config, "INDICE_PDF", tmp_path / "prueba.sqlite")
     monkeypatch.setattr(config, "CARPETA_LOGS", tmp_path)

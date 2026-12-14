@@ -57,6 +57,8 @@ class Metricas(BaseModel):
     k: int
     chunks_descartados: int
     version_prompt: str
+    buscador: str | None = None
+    modelo_embeddings: str | None = None
 
 
 class Respuesta(BaseModel):

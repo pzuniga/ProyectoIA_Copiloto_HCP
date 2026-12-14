@@ -41,7 +41,7 @@ EJEMPLOS = {
 
 app = FastAPI(
     title="Copiloto HCP",
-    version="0.5.0",
+    version="0.6.0",
     description="Consultas sobre huella de carbono de productos y servicios con fuentes documentales.",
 )
 errores.registrar(app)
@@ -64,7 +64,8 @@ def corpus() -> list[dict]:
 @app.get("/salud", tags=["Sistema"], response_model=Salud, summary="Comprobar la API")
 def salud():
     """Comprueba que la API responde sin consultar a Gemini ni abrir el índice."""
-    return Salud(estado="OK", modelo_chat=config.MODELO_CHAT, modelo_embeddings="Búsqueda local FTS5 (sin embeddings)")
+    modelo = config.MODELO_EMBEDDINGS if config.BUSQUEDA_PDF == "chroma" else "Búsqueda local FTS5 (sin embeddings)"
+    return Salud(estado="OK", modelo_chat=config.MODELO_CHAT, modelo_embeddings=modelo)
 
 
 @app.post(

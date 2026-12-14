@@ -53,11 +53,21 @@ Los PDF, el índice en `datos/indice`, la clave y los registros de `logs/` queda
 
 Con los PDF en `datos/pdf` y un archivo `.env` preparado, ejecuta `docker compose up --build` en lugar de iniciar Uvicorn manualmente. Abre la misma dirección del puerto 8002. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
 
+## Búsqueda multilingüe opcional en desarrollo
+
+En **Con Gemini**, la opción `BUSQUEDA_PDF=chroma` permite enviar la pregunta en español al modelo de embeddings y buscar por similitud en los ocho documentos. El prompt pide redactar en español aunque la evidencia esté en inglés. Las citas conservan el pasaje original y su página. **Buscar en PDF** siempre usa SQLite en el equipo.
+
+La configuración inicial sigue en `BUSQUEDA_PDF=sqlite`. La preparación con `--gemini` envía al proveedor el texto de los fragmentos pendientes de los ocho PDF y puede generar costos. Requiere permiso para compartir ese contenido. Los PDF y las bases permanecen en el equipo. Para probar sin enviar información, usa `--local` (vectores simulados, sin capacidad multilingüe).
+
+Con SQLite ya preparado, elige un solo entorno para evitar pagar dos veces por la misma indexación. En Windows ejecuta `python -m src.vectores_pdf --local` o, con autorización, `python -m src.vectores_pdf --gemini`. En Docker, reconstruye el servicio y usa `docker compose exec api python -m src.vectores_pdf --gemini` para prepararlo en el volumen de desarrollo. Los lotes guardados se reutilizan al repetir el comando.
+
+Después de evaluar el índice real, puedes cambiar `BUSQUEDA_PDF=chroma` en `.env` y reiniciar Uvicorn o recrear el servicio con `docker compose up -d --force-recreate --wait api`. Para volver al buscador anterior usa `sqlite` y repite el reinicio. Si cambian los PDF o el modelo, actualiza primero SQLite y después los vectores. La API devuelve 503 si detecta una colección incompleta.
+
 ## Cómo funciona la búsqueda
 
 El indexador separa el texto por página y lo divide con LangChain en fragmentos de hasta 1.700 caracteres, con un solapamiento de hasta 220. Este tamaño mantiene juntos el ejemplo de cemento gris y la condición de entrega. Con las versiones indicadas se obtuvieron 1.281 fragmentos al indexar y al repetir el proceso.
 
-SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora tildes y evita enviar los documentos completos a un servicio de embeddings. Depende de las palabras utilizadas. Para consultar GHG Protocol o PACT conviene probar términos en inglés. Al actualizar los documentos, vuelve a ejecutar `python -m src.indice_pdf` o reinicia el contenedor.
+SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora tildes y evita enviar los documentos completos a un servicio de embeddings. Depende de las palabras utilizadas. Con este buscador, los términos en inglés pueden ser útiles para GHG Protocol y PACT. Al actualizar los documentos, vuelve a ejecutar `python -m src.indice_pdf` o reinicia el contenedor.
 
 La API valida la entrada y filtra los fragmentos antes de generar. Recupera hasta cuatro por defecto. La numeración de las citas permite contrastar la respuesta con el PDF. Una cita válida por sí sola no garantiza que la conclusión sea correcta.
 

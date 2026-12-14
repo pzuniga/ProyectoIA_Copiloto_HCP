@@ -10,6 +10,7 @@ from api.esquemas import ErrorAPI  # Define los campos comunes de los errores.
 from src.config import ConfiguracionError  # Detecta una configuración incompleta.
 from src.prevencion_prompt_inyection import IntentoDeInyeccionError  # Identifica bloqueos preventivos.
 from src.rag_indexer import VectorStoreVacio  # Detecta la falta de un índice utilizable.
+from src.vectores_pdf import IndiceIncompleto  # Distingue un índice vectorial desactualizado.
 
 
 def error(estado, codigo, mensaje, campos=None, headers=None) -> JSONResponse:
@@ -46,6 +47,8 @@ async def consulta_bloqueada(request, exc):
 
 async def servicio_no_disponible(request, exc):
     """Distingue fallos de configuración, de indexación y del proveedor externo."""
+    if isinstance(exc, IndiceIncompleto):
+        return error(503, "indice_incompleto", "Revisa la preparación de Chroma para los PDF.")
     if isinstance(exc, VectorStoreVacio):
         return error(503, "indice_no_disponible", "Prepara el índice con python -m src.indice_pdf.")
     if isinstance(exc, ConfiguracionError):

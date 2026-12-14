@@ -25,6 +25,7 @@ from src.utilidades import (
     extraer_texto,  # Lee la respuesta visible del modelo.
     formatear_contexto,  # Prepara los fragmentos y las referencias.
 )
+from src.vectores_pdf import cargar_vectores  # Comprueba el índice de PDF sin regenerarlo.
 
 
 class ServicioRAG:
@@ -57,10 +58,16 @@ class ServicioRAG:
 
             with medir(tiempos, "busqueda"):
                 consulta = f"{antecedente} {pregunta}".strip()
-                if self.vector_store is None:
-                    documentos = buscar_pdf(consulta, k)
-                else:
+                if self.vector_store is not None and not solo_fuentes:
+                    metricas["buscador"] = "chroma"
                     documentos = buscar_similares(self.vector_store, consulta, k)
+                elif not solo_fuentes and config.BUSQUEDA_PDF == "chroma":
+                    metricas["buscador"] = "chroma"
+                    metricas["modelo_embeddings"] = config.MODELO_EMBEDDINGS
+                    documentos = buscar_similares(cargar_vectores(), consulta, k)
+                else:
+                    metricas["buscador"] = "sqlite"
+                    documentos = buscar_pdf(consulta, k)
 
             with medir(tiempos, "armado_prompt"):
                 seguros = filtrar_documentos(documentos)
