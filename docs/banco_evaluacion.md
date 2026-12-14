@@ -25,7 +25,7 @@ En NCH-01, la página 19 define el desempeño que cuantifica la unidad funcional
 
 Para cotejar cada respuesta se consultó el PDF original. El banco contiene referencias seleccionadas, por lo que una página alternativa puede aportar evidencia válida. Conviene revisar esas alternativas manualmente y registrar los cambios en otra versión del banco antes de volver a comparar resultados.
 
-## Protocolo propuesto para la primera medición
+## Protocolo para la primera medición
 
 1. Mantener fijos el banco, la versión del código, los ocho documentos y el índice. Registrar el entorno, el tamaño de fragmento, el solapamiento y el valor de `k`.
 2. Enviar únicamente el campo `pregunta` al buscador, sin antecedentes, pistas de página ni respuestas esperadas. Conservar los cuatro primeros fragmentos en su orden original, antes de cualquier generación. Esta fase funciona sin Gemini.
@@ -42,4 +42,4 @@ Para cotejar cada respuesta se consultó el PDF original. El banco contiene refe
 
 Promediar cada indicador sobre las 20 preguntas, incluyendo las que no devuelvan resultados. El promedio del rango recíproco es MRR@4.
 
-**Criterio de interpretación.** En 19 casos hay una sola página de referencia. Para ellos, encontrarla en primer lugar da Precision@1 de 100 %, Recall@4 de 100 % y Precision@4 de 25 %. Con esta selección, el máximo promedio de Precision@4 es 21/80 (26,25 %). Para decidir si mejora la recuperación conviene priorizar Recall@4, MRR@4 y la lectura del fragmento. El banco permite comparar versiones sobre estos casos concretos. Aún queda por medir el rendimiento de la etapa 10.
+**Criterio de interpretación.** En 19 casos hay una sola página de referencia. Para ellos, encontrarla en primer lugar da Precision@1 de 100 %, Recall@4 de 100 % y Precision@4 de 25 %. Con esta selección, el máximo promedio de Precision@4 es 21/80 (26,25 %). Para decidir si mejora la recuperación conviene priorizar Recall@4, MRR@4 y la lectura del fragmento. El banco permite comparar versiones sobre estos casos concretos. Consulta los [resultados de la primera medición](validacion_etapa_10_1.md).

@@ -8,7 +8,9 @@ Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revis
 
 - [Etapa 8. Interfaz y consultas sobre los PDF](docs/validacion_etapa_8.md)
 - [Etapa 9. Docker y persistencia del índice](docs/validacion_etapa_9.md)
-- [Preparación de la etapa 10. Criterios de evaluación](docs/banco_evaluacion.md) y [20 preguntas con respuestas de referencia](docs/banco_hcp_v1.json)
+- [Etapa 10.1. Resultados de recuperación](docs/validacion_etapa_10_1.md), [criterios de evaluación](docs/banco_evaluacion.md) y [20 preguntas de referencia](docs/banco_hcp_v1.json)
+
+Para repetir la medición con el índice local preparado, ejecuta `.\.venv\Scripts\python.exe -m src.evaluacion_rag`. El evaluador muestra las cuatro métricas y guarda el detalle en `logs/evaluacion_rag.json` sin llamar a Gemini.
 
 ## Preparar los documentos
 
