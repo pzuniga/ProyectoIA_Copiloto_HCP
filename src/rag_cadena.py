@@ -16,7 +16,7 @@ from src.prevencion_prompt_inyection import (
     filtrar_documentos,  # Descarta instrucciones incrustadas en los fragmentos.
     validar_pregunta,  # Comprueba la consulta antes de usar servicios externos.
 )
-from src.prompts import PROMPT_RAG, SIN_INFORMACION, VERSION_PROMPT_RAG  # Plantilla y control de versión.
+from src.prompts import CITAS_INVALIDAS, PROMPT_RAG, SIN_INFORMACION, VERSION_PROMPT_RAG  # Plantilla y control de versión.
 from src.rag_indexer import (
     VectorStoreVacio,  # Permite indicar cómo preparar la base.
     buscar_similares,  # Recupera fichas técnicas mediante LangChain.
@@ -84,28 +84,35 @@ class ServicioRAG:
                     })
 
             respuesta, citas = SIN_INFORMACION, []
+            motivo = "sin_evidencia"
             if solo_fuentes:
+                motivo = "busqueda_local"
                 citas = referencias
                 respuesta = ("Revisa los fragmentos recuperados." if citas else
                              "No encontré coincidencias. Prueba con otras palabras.")
             elif seguros:
                 etapa = "generacion"
                 with medir(tiempos, etapa):
-                    modelo = self.modelo if self.modelo is not None else obtener_modelo_chat()
+                    detalle = metricas["detalle_generacion_ms"] = {}
+                    with medir(detalle, "cliente"):
+                        modelo = self.modelo if self.modelo is not None else obtener_modelo_chat()
                     metricas["tokens"], metricas["costo_estimado_usd"] = None, None
-                    mensaje = modelo.invoke(mensajes)
+                    with medir(detalle, "invocacion"):
+                        mensaje = modelo.invoke(mensajes)
                     uso = getattr(mensaje, "usage_metadata", None)
                     metricas["tokens"], metricas["costo_estimado_usd"] = resumir_uso(uso)
                     texto = extraer_texto(mensaje.content)
-                    citas = citas_utilizadas(texto, referencias)
-                    if citas:
-                        respuesta = texto
-                    elif texto.startswith("¿") and texto.endswith("?") and texto.count("?") == 1 and "[" not in texto:
-                        respuesta = texto
+                    if texto != "SIN_EVIDENCIA":
+                        citas = citas_utilizadas(texto, referencias)
+                        if citas:
+                            motivo, respuesta = "respondida", texto
+                        elif texto.startswith("¿") and texto.endswith("?") and texto.count("?") == 1 and "[" not in texto:
+                            motivo, respuesta = "aclaracion", texto
+                        else:
+                            motivo, respuesta = "citas_invalidas", CITAS_INVALIDAS
 
-            estado = "respondida" if citas else "aclaracion"
-            if solo_fuentes:
-                estado = "busqueda_local"
+            estado = motivo
+            metricas["estado"] = estado
             return {
                 "respuesta": respuesta, "fuentes": [c["fuente"] for c in citas],
                 "citas": citas, "metricas": metricas,

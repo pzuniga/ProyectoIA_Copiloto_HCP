@@ -51,6 +51,8 @@ class Metricas(BaseModel):
     """Describe la latencia, el consumo del chat y los parámetros de recuperación."""
 
     tiempo_ms: dict[str, float]
+    detalle_generacion_ms: dict[str, float] | None = None
+    estado: str
     tiempo_total_ms: float
     tokens: dict[str, int] | None
     costo_estimado_usd: float | None

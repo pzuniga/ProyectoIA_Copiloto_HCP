@@ -13,7 +13,7 @@ from langchain_google_genai.chat_models import GoogleAPIError, GoogleRateLimitEr
 from src import config  # Aísla los registros del entorno real.
 from src.metricas import calcular_costo  # Verifica el costo unitario de la generación.
 from src.prevencion_prompt_inyection import IntentoDeInyeccionError  # Comprueba el bloqueo.
-from src.prompts import SIN_INFORMACION  # Respuesta esperada sin respaldo.
+from src.prompts import CITAS_INVALIDAS, SIN_INFORMACION  # Respuesta esperada sin respaldo.
 from src.rag_cadena import ServicioRAG, main  # Ejecuta la cadena y la consola.
 from src.rag_indexer import indexar_corpus  # Crea una base temporal con el corpus real.
 
@@ -110,7 +110,9 @@ def test_sin_respaldo(servicio, texto):
     servicio.vector_store.as_retriever.return_value.invoke.return_value = [ficha]
     servicio.modelo.invoke.return_value = AIMessage(content=texto)
     resultado = servicio.consultar("¿Qué unidad corresponde al cemento?")
-    assert resultado["respuesta"] == SIN_INFORMACION
+    sin_evidencia = texto == "SIN_EVIDENCIA"
+    assert resultado["respuesta"] == (SIN_INFORMACION if sin_evidencia else CITAS_INVALIDAS)
+    assert registros()[0]["estado"] == ("sin_evidencia" if sin_evidencia else "citas_invalidas")
     assert resultado["citas"] == []
     assert resultado["metricas"]["tokens"] is None
 
@@ -135,12 +137,18 @@ def test_reglas_normativas_en_mensaje_de_sistema(servicio, pasaje, regla):
     sistema, humano = servicio.modelo.invoke.call_args.args[0].to_messages()
     assert (sistema.type, humano.type) == ("system", "human")
     assert regla in sistema.content and regla not in humano.content
+    assert "should report activity data. → Se recomienda" in sistema.content
+    assert "shall report activity data. → El proveedor debe" in sistema.content
+    assert "should report activity data" not in humano.content
     assert pasaje not in sistema.content and pasaje in humano.content
     assert f"<pregunta>{pregunta}</pregunta>" in humano.content
     assert resultado["citas"][0]["fragmento"] == pasaje
     registro, = registros()
-    assert registro["version_prompt"] == resultado["metricas"]["version_prompt"] == "hcp_pdf_v4"
+    assert registro["version_prompt"] == resultado["metricas"]["version_prompt"] == "hcp_pdf_v5"
     assert registro["k"] == 3
+    detalle = registro["detalle_generacion_ms"]
+    assert set(detalle) == {"cliente", "invocacion"}
+    assert sum(detalle.values()) <= registro["tiempo_ms"]["generacion"] + 0.002
 
 
 def test_fallo_y_privacidad(servicio):
@@ -181,6 +189,7 @@ def test_fallo_generacion_en_consola(servicio, fallo, codigo, texto, capsys):
     assert texto in consola.err and not consola.out
     registro, = registros()
     assert registro["estado"] == "error" and registro["etapa_error"] == "generacion"
+    assert "invocacion" in registro["detalle_generacion_ms"]
     assert registro["tipo_error"] == type(fallo).__name__
     assert registro["codigo_http_proveedor"] == codigo
     assert registro["tokens"] is None and registro["costo_estimado_usd"] is None
@@ -212,6 +221,7 @@ def test_antecedente_y_filtrado(servicio):
     humano = servicio.modelo.invoke.call_args.args[0].to_messages()[1].content
     assert "Fabricamos cemento" in humano and "riesgo.txt" not in humano
     assert resultado["metricas"]["chunks_descartados"] == 1
+    assert resultado["metricas"]["estado"] == "aclaracion"
     assert resultado["respuesta"] == "¿Qué presentación tiene el producto?"
     servicio.consultar("¿Qué es una unidad funcional?")
     assert "cemento" not in buscador.invoke.call_args.args[0]
