@@ -1,0 +1,7 @@
+# Solo se envían al constructor los archivos que necesita la imagen.
+**
+!requirements.txt
+!src/*.py
+!api/*.py
+!docs/catalogo_corpus.json
+!docs/corpus/*.txt

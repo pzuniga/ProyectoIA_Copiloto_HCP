@@ -2,6 +2,8 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
+**Etapa 6 en validación.** Se preparó el despliegue con Docker Compose. Queda comprobar la construcción, la consulta desde el contenedor y la persistencia del volumen con el motor de Docker. Consulta la [validación de Docker](docs/validacion_etapa_6.md).
+
 **Etapa 5 cerrada.** En la [evaluación del RAG](docs/validacion_etapa_5.md) se verificaron dos casos de control. La ficha esperada apareció entre los cuatro primeros resultados en ambos casos. Las dos respuestas reales de Gemini citaron el pasaje correspondiente. Pasaron las 37 pruebas automatizadas.
 
 **Etapa 4 cerrada.** Las consultas de cemento gris y mantención minera devolvieron HTTP 200 desde Swagger con Gemini. Las dos respuestas citaron la ficha esperada y sus métricas coincidieron con el registro local. Pasaron las 37 pruebas automatizadas, incluidas 16 de la API. La [matriz de la API](docs/validacion_etapa_4.md) detalla los resultados y los tiempos.
@@ -9,6 +11,34 @@ El proyecto orienta a empresas chilenas en la preparación de estudios de huella
 **Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
 
 **Etapa 2 completada.** El indexador guardó 41 fichas de HuellaChile v2 en Chroma con embeddings de Gemini. Al repetir la carga, las 41 permanecieron sin cambios. Las búsquedas sobre cemento y mantención minera recuperaron la ficha esperada en primer lugar. La [evidencia de R6](docs/evidencia_R6.md) distingue las búsquedas con Gemini de las pruebas locales.
+
+## Ejecutar con Docker Compose (R11)
+
+Abre Docker Desktop con el motor Linux y PowerShell en la raíz del repositorio. Con Docker puedes omitir la instalación local de Python y el entorno virtual. En una copia nueva crea la configuración con este comando.
+
+```powershell
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
+```
+
+Completa `GEMINI_API_KEY` en `.env` si está vacía. La primera ejecución requiere conexión para descargar la imagen y sus dependencias y para generar los vectores de las 41 fichas. Los embeddings y las consultas a Gemini pueden consumir cuota.
+
+```powershell
+docker compose config --quiet
+docker compose up -d --build --wait --wait-timeout 240
+docker compose ps
+Invoke-RestMethod -Uri 'http://127.0.0.1:8001/salud'
+```
+
+Abre [Swagger en Docker](http://127.0.0.1:8001/docs). En **POST /consultar**, pulsa **Try it out**, selecciona **Cemento gris** y pulsa **Execute**. Comprueba la cita y repite con **Prueba de bloqueo**. La [guía de validación](docs/validacion_etapa_6.md) incluye los resultados esperados y la prueba de persistencia.
+
+Para la demostración en primer plano usa `docker compose up` con la imagen ya construida. Docker publica el puerto 8001 solo en el equipo local. El puerto 8000 sigue disponible para la ejecución directa con Python.
+
+```powershell
+docker compose logs --tail 20 api
+Get-Content -LiteralPath .\logs\registro_rag.jsonl -Encoding UTF8 -Tail 2
+```
+
+Para detener y retirar el contenedor usa `docker compose down`. El volumen `indice_hcp` conserva los vectores y la carpeta local `logs` conserva el registro. Evita la opción `-v` si quieres mantener el índice.
 
 ## Verificar el entorno existente en Windows
 
@@ -173,7 +203,7 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Preparar Docker Compose y verificar la persistencia del índice.
+1. Validar la construcción, la consulta y la persistencia del índice con Docker Compose.
 2. Completar la documentación, los diagramas y el video de hasta cinco minutos.
 
 El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.
