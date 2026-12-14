@@ -1,21 +1,21 @@
 # Continuidad del Copiloto HCP (14 de diciembre de 2026)
 
-Trabajar en la carpeta ProyectoIA_CopilotoHCP de 000_ProyectoIA_Skillnest. La nota CONTEXTO_GATE3.md de la carpeta superior corresponde a la planificación inicial. La implementación ya existe. Conservar la entrega original en main (6942299) y continuar las mejoras en develop (base de código revisada en e0c7e9e).
+Trabajar en la carpeta ProyectoIA_CopilotoHCP de 000_ProyectoIA_Skillnest. La nota CONTEXTO_GATE3.md de la carpeta superior corresponde a la planificación inicial. La implementación ya existe. Conservar la entrega original en main (6942299) y continuar las mejoras en develop (aplicación verificada en 4e16286).
 
 Leer [las instrucciones](../AGENTS.md), el [README](../README.md) y la [matriz de cierre](cierre_gate3_mejorado.md) antes de modificar código. La matriz contiene el detalle de R1 a R13, el video, los resultados reales y los comandos de Docker.
 
-## Estado del video v2
+## Estado del video v3
 
-El [montaje de 4 min 45 s](demo_gate3_mejorado_v2.mp4) incluye el contraste documental, los indicadores R1 a R13 y los extractos de JSONL. La [matriz vigente](revision_obligatorios.md) señala las evidencias parciales. El ensayo más reciente aprobó 89 pruebas Python y 10 de JavaScript.
+El [video de 4 min 45 s](demo_gate3_mejorado_v3.mp4) y la [matriz de evidencias](matriz_evidencias_video.md) documentan los 13 requisitos. La [verificación final](verificacion_final_gate3.md) registra la instalación y el volumen de desarrollo. Pasaron 89 pruebas Python y 10 de JavaScript.
 
 ## Comprobaciones anteriores al ajuste de categorías
 
 - Desde la raíz del repositorio, `.venv\Scripts\python.exe -m pytest -q` aprobó 86 pruebas. Desde frontend, `node --test` aprobó 10. Son pruebas locales sin consultas nuevas a Gemini.
 - `docker compose config --quiet` validó la configuración. El motor denegó el acceso a `docker compose ps` y la consulta a /salud en 127.0.0.1, puerto 8002, no conectó desde esta sesión. La disponibilidad previa que documenta la matriz corresponde a otro momento.
 
-## Siguiente sesión
+## Mejoras posteriores al cierre
 
-1. **R1, R11 y R13.** Registrar la instalación limpia y grabar el arranque de Docker para completar el video. Comprobar el acceso al motor y el servicio antes de recrear el contenedor. Seguir la matriz para comparar el volumen, el montaje de PDF de solo lectura, los fragmentos y la respuesta sobre cemento antes y después. SQLite se reconstruye al arrancar, por lo que recuperar la página 19 no acredita por sí solo la persistencia.
+1. Como control adicional, reconstruir la imagen y comparar el volumen antes y después de recrear el servicio en una sesión con acceso a la CLI. El arranque normal reconstruye SQLite.
 2. **Bloque 27.** EA3-02 ya recupera la página 31 en SQLite. Queda revisar Chroma y la generación. Separar un fallo de recuperación de una abstención correcta ante pasajes insuficientes. Mantener SQLite y Chroma diferenciados.
 3. **R4 y bloque 28.** Revisar la excepción de GHG-01 (p. 61) y la relación entre función, entradas y salidas de NCH-01. Conservar PACT-02 como control. El ensayo previo con Flash-Lite, Chroma, k = 3 y hcp_pdf_v5 produjo ocho respuestas con numeración válida, un rechazo por citas y una abstención. La numeración válida no acredita exactitud ni completitud.
 

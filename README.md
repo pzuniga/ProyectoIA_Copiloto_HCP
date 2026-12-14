@@ -2,17 +2,17 @@
 
 **Pablo Zúñiga N. · Accenture y Skillnest · Especialización en Inteligencia Artificial para Roles Emergentes**
 
-[**Ver video v2 (4 min 45 s)**](docs/demo_gate3_mejorado_v2.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v2.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v2.zip)
+[**Ver video v3 (4 min 45 s)**](docs/demo_gate3_mejorado_v3.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v3.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v3.zip)
 
 Esta versión de `develop` permite consultar ocho PDF y contrastar cada respuesta con la página citada. La [entrega original en main](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main) trabaja con 41 fichas incluidas en el repositorio. El [QR](docs/qr_repositorio.png) abre el repositorio en `main`. En el repositorio local, esta revisión se encuentra en `develop`.
 
-**Estado de develop.** La [revisión técnica](docs/revision_obligatorios.md) registra 10 requisitos verificados y 3 parciales. Faltan una instalación limpia con los ocho PDF (R1), la recreación del contenedor y la comparación del volumen (R11) y la grabación del arranque actual de Docker (R13). La configuración de Compose se validó. El acceso al motor estaba denegado.
+**Gate 3 · Revisión interna.** Los [13 requisitos](docs/revision_obligatorios.md) cuentan con evidencia. El [acta de comprobación](docs/verificacion_final_gate3.md) distingue la instalación limpia en Windows, las pruebas simuladas y el servicio observado en Docker Desktop. Las comprobaciones corresponden a la aplicación en esta rama. La evaluación del curso sigue a cargo del equipo docente.
 
 ## Demostración con Gemini 3.5 Flash-Lite
 
-El video v2 usa capturas de la consulta de cemento gris, la tabla 4 de la página 19, el bloqueo de instrucciones y extractos del registro JSONL. La demostración se hizo con SQLite en el puerto 8002. La búsqueda con Chroma se evaluó de forma independiente. La narración sintética y la edición se realizaron con asistencia de IA. El video incluye subtítulos visibles. Si se abre el SRT por separado, se duplicará el texto en pantalla.
+El video v3 usa capturas de la consulta de cemento gris, la tabla 4 de la página 19, el bloqueo de instrucciones y extractos del registro JSONL. El video combina la instalación local con Uvicorn y la demostración previa de Gemini con SQLite en el puerto 8002. Los datos de arranque y montaje se transcribieron de Docker Desktop. La búsqueda con Chroma se evaluó de forma independiente. La narración sintética y la edición se realizaron con asistencia de IA. El video incluye subtítulos visibles. Si se abre el SRT por separado, se duplicará el texto en pantalla.
 
-Se conservan la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original de main (2 min 23 s)](docs/demo_copiloto_hcp.mp4). La evidencia de despliegue de main corresponde a esa rama.
+Se conservan el [video v2](docs/demo_gate3_mejorado_v2.mp4), la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original de main (2 min 23 s)](docs/demo_copiloto_hcp.mp4). La evidencia de despliegue de main corresponde a esa rama.
 
 Consulta el [informe de ensayos y comprobación de Docker](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
 
@@ -36,6 +36,20 @@ En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [
 - [Etapa 11.3. Seis respuestas reales, tiempos y plan de mejoras](docs/validacion_etapa_11_3.md)
 
 Para repetir la medición con el índice local preparado, ejecuta `.\.venv\Scripts\python.exe -m src.evaluacion_rag`. El evaluador mide la recuperación por página y por fragmento. Guarda cada ensayo por separado y conserva el último resultado de SQLite en `logs/evaluacion_rag.json` sin llamar a Gemini.
+
+## Comprobar el proyecto sin PDF ni clave
+
+Esta ruta usa las 41 fichas incluidas, Chroma local, un modelo simulado y una carpeta temporal. Verifica dos indexaciones, las rutas de la API, la referencia de cemento, el bloqueo, la validación de entrada y dos registros JSONL. No llama a Gemini. En PowerShell desde la raíz del proyecto con Python 3.12, ejecuta los siguientes comandos.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m scripts.verificar_gate3
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+La comprobación debe informar 41 fichas, HTTP 200, 400 y 422 y dos registros. El chat simulado aporta texto y consumo ficticios. Para consultar los PDF en la aplicación, continúa con la preparación de documentos. El modelo real requiere una clave externa y permiso para compartir los fragmentos.
 
 ## Preparar los documentos
 
@@ -84,7 +98,17 @@ Los PDF, el índice en `datos/indice`, la clave y los registros de `logs/` queda
 
 ## Ejecutar con Docker
 
-Con los PDF en `datos/pdf` y un archivo `.env` preparado, ejecuta `docker compose up -d --build --wait api`. Abre [Copiloto HCP](http://127.0.0.1:8002/). Docker compila React con Node 24 y copia solo la interfaz compilada a la imagen Python. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
+Con los ocho PDF en `datos/pdf` y Docker Desktop activo, ejecuta desde la raíz del proyecto. La búsqueda local puede funcionar con la plantilla sin clave. Para generar con Gemini completa `GEMINI_API_KEY` en el archivo local antes de arrancar.
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose config --quiet
+docker compose up -d --build --wait api
+docker compose ps
+Invoke-RestMethod -Uri http://127.0.0.1:8002/salud
+```
+
+Abre [Copiloto HCP](http://127.0.0.1:8002/). Docker compila React con Node 24 y copia solo la interfaz compilada a la imagen Python. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
 
 ## Búsqueda multilingüe opcional en desarrollo
 

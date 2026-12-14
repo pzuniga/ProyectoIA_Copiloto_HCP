@@ -4,13 +4,11 @@
 
 El Copiloto permite consultar ocho PDF y contrastar cada afirmación con su página. La [entrega original](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main) conserva las 41 fichas, las pruebas históricas y el video. Esta revisión separa las evidencias de ambas versiones.
 
-[Video v2 (4 min 45 s)](demo_gate3_mejorado_v2.mp4) · [Guion](guion_gate3_mejorado.md) · [Evidencias por minuto](matriz_evidencias_video.md)
+[Video v3 (4 min 45 s)](demo_gate3_mejorado_v3.mp4) · [Guion](guion_gate3_mejorado.md) · [Evidencias por minuto](matriz_evidencias_video.md)
 
 ## Estado de cierre
 
-La [matriz vigente](revision_obligatorios.md) registra 10 requisitos verificados y 3 parciales en develop. La revisión actual conserva las evidencias históricas y distingue las comprobaciones realizadas para el video v2.
-
-Se comprobó el servicio de desarrollo activo en el puerto 8002 desde Windows. Queda pendiente verificar la recreación del contenedor y la identidad del volumen desde el motor de Docker Desktop. El [ensayo anterior de Docker](validacion_etapa_9.md) corresponde a otra versión. El video de la entrega original se mantiene como antecedente.
+La [matriz vigente](revision_obligatorios.md) documenta los 13 requisitos de develop. El [acta de comprobación](verificacion_final_gate3.md) separa la copia limpia, los ensayos de generación anteriores y la inspección de Docker Desktop. En el puerto 8002 se identificó el contenedor activo, su respuesta de salud y el archivo del índice en el volumen. La [etapa 9](validacion_etapa_9.md) aporta una prueba histórica de lectura desde otro contenedor.
 
 - **Recuperación (bloque 27).** En 20 preguntas, el Recall@4 por página fue 52,50 % con SQLite en la línea base y 92,50 % con Chroma en el ensayo anterior. El [ajuste posterior de categorías](continuidad_gate3.md) elevó SQLite al 57,50 %. En 11 preguntas con referencias por fragmento, el corte a tres resultados obtuvo 30,30 % de precisión, 90,91 % de recall y 45,45 % de F1 promedio. Se eligieron tres pasajes para incluir la evidencia de GHG-01. El mayor F1 se obtuvo con dos.
 - **Interfaz (ayudantía).** La búsqueda local recuperó pasajes para las cinco preguntas iniciales. En Edge se probó la compilación de React con FastAPI y una copia temporal del índice SQLite. Se comprobó la carga de ocho documentos, el modelo configurado y la página 19 de construcción desde la tercera pregunta. Se utilizó la distribución de archivos prevista para la imagen.
@@ -41,9 +39,9 @@ La estimación de chat usa la [tarifa estándar de Google](https://ai.google.dev
 | R4, R8 | [Prompt v5](../src/prompts.py), [pruebas de cadena](../tests/test_rag_cadena.py) y [ensayo](../tests/test_validar_gate3.py) | 89 pruebas Python y 10 JavaScript en la última revisión. El ensayo anterior aprobó 86 casos en cada configuración (SQLite y Chroma). Modelos simulados |
 | R5, R10 | Bloqueo preventivo y exclusiones de Git | 12 casos bloqueados con HTTP 400 y cero tokens. Clave, PDF, índices y logs fuera de Git |
 | R9 | [README](../README.md), flujo y esta revisión | Comandos y criterios para repetir |
-| R11 | Docker Compose en puerto 8002 | Compose válido. React, API y escritura de registros verificados en 8002. Acceso al motor denegado para la recreación y la inspección del volumen |
+| R11 | Compose y Docker Desktop | Servicio de desarrollo activo en 8002. Índice en `copiloto-hcp-dev_indice_hcp`. Se verificó el montaje en la interfaz. No se repitió la construcción. |
 | R12 | [Métricas](../src/metricas.py) y [cadena](../src/rag_cadena.py) | El tiempo de generación incluye cliente e invocación. No sumar dos veces. Un valor nulo representa consumo desconocido |
-| R13 | [Video v2](demo_gate3_mejorado_v2.mp4) | 4 min 45 s. Consulta, seguridad y registro JSONL. Pendiente mostrar el arranque de Docker en esta versión |
+| R13 | [Video v3](demo_gate3_mejorado_v3.mp4) | 4 min 45 s. Docker, consulta con citas, bloqueo y extractos JSONL. |
 
 ## Evaluación real de v5
 
@@ -110,7 +108,7 @@ Los siguientes tiempos corresponden a la [primera edición de develop (2 min 40 
 | 01:47 | Intento de cambiar las instrucciones. Bloqueo HTTP 400 con cero tokens |
 | 02:09 | Resultados de recuperación y generación de los ensayos anteriores con Chroma |
 
-El acceso al motor fue denegado al intentar consultar el estado y reconstruir el servicio. La prueba HTTP acredita el funcionamiento del servicio activo. Para identificar el volumen antes y después de recrearlo, usar el procedimiento de abajo.
+La CLI denegó el acceso al motor. Se comprobó el estado y la ubicación del índice en Docker Desktop. Para identificar el volumen antes y después de recrearlo, usar el procedimiento de abajo.
 
 ## Alternativa para una presentación en vivo de tres minutos
 

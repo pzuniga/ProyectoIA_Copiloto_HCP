@@ -4,7 +4,7 @@
 
 Pablo Zúñiga N. · Gate 3 · Diciembre de 2026 · Rama `develop`
 
-[Video v2](demo_gate3_mejorado_v2.mp4) · [Subtítulos](demo_gate3_mejorado_v2.srt) · [Indicadores por requisito](matriz_evidencias_video.md) · [QR](qr_repositorio.png)
+[Video v3](demo_gate3_mejorado_v3.mp4) · [Subtítulos](demo_gate3_mejorado_v3.srt) · [Indicadores por requisito](matriz_evidencias_video.md) · [QR](qr_repositorio.png)
 
 Duración de 4 min 45 s. Narración sintética en español de México, música instrumental original y subtítulos en pantalla. La dirección del QR abre el repositorio en su rama predeterminada, `main`. La revisión de los ocho PDF corresponde a `develop`.
 
@@ -45,18 +45,18 @@ Diagrama progresivo de FastAPI, LangChain, recuperación y generación. Se disti
 
 ## 04 · 00:58 a 01:23 · Despliegue
 
-Transcripción de comandos, contraste con la etapa 9 y dos indexaciones de los ocho PDF. Se identifica el acceso denegado al motor.
+Configuración de Compose, transcripción de la puesta en marcha observada en Docker Desktop, volumen activo y reindexación del corpus.
 
 **00:59** Docker Compose configura la aplicación en el puerto ocho mil dos. La clave se mantiene fuera del repositorio.
 
-**01:07** En esta versión comprobamos la configuración. El motor no permitió repetir la prueba del volumen.
+**01:07** Docker Desktop muestra el servicio activo y su volumen. Allí se guarda el índice de búsqueda.
 
 **01:14** El índice reúne ocho documentos en más de mil fragmentos. Al repetir la carga, el total se mantuvo.
 
 
 ## 05 · 01:23 a 01:43 · Interfaz y API
 
-Pantalla inicial, resultados de TestClient y selección de la tercera pregunta.
+Pantalla inicial, resultados HTTP de Uvicorn y selección de la tercera pregunta.
 
 **01:24** La pantalla inicial ofrece dos opciones. Podemos buscar en los documentos o pedir una respuesta a Gemini.
 
@@ -130,11 +130,11 @@ Pruebas, rutas de documentación, Recall@4 por página y ensayo independiente de
 
 ## 11 · 03:57 a 04:15 · Requisitos obligatorios
 
-Balance interno de los 13 requisitos y evidencias que faltan para cerrar R1, R11 y R13.
+Balance de los trece requisitos, con detalle de la instalación, el volumen y la demostración.
 
-**03:58** Los indicadores verdes señalan los requisitos con evidencia suficiente. En ámbar quedan las verificaciones parciales.
+**03:58** La revisión interna reúne evidencias de los trece requisitos. Cada indicador señala dónde comprobarlos.
 
-**04:07** Para cerrar la revisión técnica falta repetir la instalación y comprobar la persistencia del volumen en esta versión.
+**04:06** En una instalación limpia probamos la consulta local. La respuesta de Gemini y el arranque provienen del servicio desplegado.
 
 
 ## 12 · 04:15 a 04:35 · Próximas mejoras

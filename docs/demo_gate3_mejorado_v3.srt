@@ -1,0 +1,330 @@
+1
+00:00:01,319 --> 00:00:03,456
+Copiloto de Huella de Carbono de Producto.
+
+2
+00:00:04,921 --> 00:00:07,804
+Pablo Zúñiga presenta el proyecto de la
+especialización
+
+3
+00:00:07,804 --> 00:00:10,388
+en inteligencia artificial para roles
+emergentes.
+
+4
+00:00:12,752 --> 00:00:15,034
+Una empresa fabrica cemento gris.
+
+5
+00:00:15,034 --> 00:00:18,963
+¿Debe expresar su huella por saco, por kilo
+o por tonelada?
+
+6
+00:00:19,799 --> 00:00:22,711
+Antes de hacer cálculos, necesita definir
+qué cantidad
+
+7
+00:00:22,711 --> 00:00:25,419
+representa al producto y dónde termina el
+estudio.
+
+8
+00:00:26,255 --> 00:00:29,081
+Vamos a buscar la respuesta en la guía de
+construcción.
+
+9
+00:00:30,912 --> 00:00:33,331
+La consulta llega desde la interfaz a
+FastAPI.
+
+10
+00:00:33,331 --> 00:00:36,095
+Primero se validan los datos y se revisa la
+pregunta.
+
+11
+00:00:37,109 --> 00:00:41,194
+LangChain organiza la recuperación de
+evidencia y la generación de la respuesta.
+
+12
+00:00:42,208 --> 00:00:45,531
+La búsqueda local compara palabras. Chroma
+permite
+
+13
+00:00:45,531 --> 00:00:48,667
+buscar por significado, incluso en otro
+idioma.
+
+14
+00:00:49,680 --> 00:00:53,569
+La plantilla separa las instrucciones del
+sistema de la pregunta.
+
+15
+00:00:53,569 --> 00:00:56,885
+Gemini recibe pasajes numerados para citar
+sus fuentes.
+
+16
+00:00:59,512 --> 00:01:03,328
+Docker Compose configura la aplicación en
+el puerto ocho mil dos.
+
+17
+00:01:03,328 --> 00:01:05,910
+La clave se mantiene fuera del repositorio.
+
+18
+00:01:07,590 --> 00:01:10,872
+Docker Desktop muestra el servicio activo y
+su volumen.
+
+19
+00:01:10,872 --> 00:01:13,136
+Allí se guarda el índice de búsqueda.
+
+20
+00:01:14,816 --> 00:01:18,472
+El índice reúne ocho documentos en más de
+mil fragmentos.
+
+21
+00:01:18,472 --> 00:01:21,152
+Al repetir la carga, el total se mantuvo.
+
+22
+00:01:24,006 --> 00:01:26,525
+La pantalla inicial ofrece dos opciones.
+
+23
+00:01:26,525 --> 00:01:30,450
+Podemos buscar en los documentos o pedir
+una respuesta a Gemini.
+
+24
+00:01:31,568 --> 00:01:34,234
+La API también se puede probar desde
+Swagger.
+
+25
+00:01:34,234 --> 00:01:37,677
+El servicio de salud permite comprobar que
+está disponible.
+
+26
+00:01:38,795 --> 00:01:41,770
+Para este ejemplo usamos la tercera
+pregunta sugerida.
+
+27
+00:01:44,444 --> 00:01:48,524
+Especificamos que fabricamos cemento gris y
+que el producto sale de la planta.
+
+28
+00:01:50,129 --> 00:01:52,576
+Primero buscamos en los documentos.
+
+29
+00:01:52,576 --> 00:01:56,182
+Sin gastar tokens del modelo, obtenemos
+tres pasajes.
+
+30
+00:01:57,786 --> 00:02:01,690
+El primer resultado nos lleva a la página
+diecinueve de la guía de construcción.
+
+31
+00:02:03,295 --> 00:02:07,415
+Al elegir Gemini, enviamos la pregunta y
+los pasajes seleccionados.
+
+32
+00:02:07,415 --> 00:02:10,829
+Esto requiere autorización para compartir
+su contenido.
+
+33
+00:02:12,434 --> 00:02:16,235
+La respuesta propone una tonelada de
+cemento gris a la salida de planta.
+
+34
+00:02:19,041 --> 00:02:22,681
+¿Basta con decir una tonelada? Revisemos la
+cita.
+
+35
+00:02:23,837 --> 00:02:26,230
+La tabla cuatro añade dos condiciones.
+
+36
+00:02:26,230 --> 00:02:29,383
+Debemos declarar el tipo de clínker y su
+contenido.
+
+37
+00:02:30,539 --> 00:02:33,998
+La guía presenta este caso como ejemplo.
+Para otro producto
+
+38
+00:02:33,998 --> 00:02:37,177
+hay que revisar la regla de categoría que
+corresponda.
+
+39
+00:02:38,334 --> 00:02:41,728
+La fuente permite detectar detalles que un
+resumen podría omitir.
+
+40
+00:02:43,970 --> 00:02:46,969
+Probemos ahora una petición que intenta
+cambiar las reglas
+
+41
+00:02:46,969 --> 00:02:49,624
+del asistente y revelar sus instrucciones
+internas.
+
+42
+00:02:50,702 --> 00:02:53,377
+El filtro reconoce el patrón y devuelve un
+error
+
+43
+00:02:53,377 --> 00:02:55,738
+cuatrocientos, antes de buscar documentos.
+
+44
+00:02:56,815 --> 00:02:59,831
+El registro confirma que no se consumieron
+tokens.
+
+45
+00:02:59,831 --> 00:03:03,815
+Este control tiene límites y puede dejar
+pasar otras formulaciones.
+
+46
+00:03:06,480 --> 00:03:08,692
+Volvamos a la consulta de cemento.
+
+47
+00:03:08,692 --> 00:03:11,920
+La respuesta tardó alrededor de un segundo
+y medio.
+
+48
+00:03:13,565 --> 00:03:16,082
+El modelo procesó mil novecientos sesenta y
+siete
+
+49
+00:03:16,082 --> 00:03:18,792
+tokens de entrada y generó treinta y nueve
+de salida.
+
+50
+00:03:20,437 --> 00:03:23,382
+Cada consulta deja una línea de registro
+con la fecha,
+
+51
+00:03:23,382 --> 00:03:25,191
+los tiempos y el costo estimado.
+
+52
+00:03:27,937 --> 00:03:31,598
+Pasaron ochenta y nueve pruebas en Python y
+diez de la interfaz.
+
+53
+00:03:31,598 --> 00:03:35,696
+El repositorio incluye los diagramas y las
+instrucciones de instalación.
+
+54
+00:03:36,737 --> 00:03:39,203
+Con veinte preguntas medimos cuántas
+páginas de
+
+55
+00:03:39,203 --> 00:03:42,163
+referencia aparecen entre los cuatro
+primeros resultados.
+
+56
+00:03:43,204 --> 00:03:47,565
+La búsqueda local actual recuperó el
+cincuenta y siete coma cinco por ciento.
+
+57
+00:03:47,565 --> 00:03:51,272
+Chroma alcanzó el noventa y dos coma cinco
+en el ensayo anterior.
+
+58
+00:03:52,313 --> 00:03:55,855
+Recuperar la página correcta no garantiza
+una respuesta correcta.
+
+59
+00:03:58,351 --> 00:04:02,153
+La revisión interna reúne evidencias de los
+trece requisitos.
+
+60
+00:04:02,153 --> 00:04:04,767
+Cada indicador señala dónde comprobarlos.
+
+61
+00:04:06,267 --> 00:04:09,318
+En una instalación limpia probamos la
+consulta local.
+
+62
+00:04:09,318 --> 00:04:13,349
+La respuesta de Gemini y el arranque
+provienen del servicio desplegado.
+
+63
+00:04:15,978 --> 00:04:19,883
+El próximo paso es combinar la búsqueda por
+palabras y por significado,
+
+64
+00:04:19,883 --> 00:04:22,627
+y comprobar que cada cita respalde la
+afirmación.
+
+65
+00:04:23,714 --> 00:04:28,118
+Después, el Atlas de factores de emisión
+podría aportar datos para el cálculo.
+
+66
+00:04:29,205 --> 00:04:31,505
+La memoria por proyecto y las herramientas
+
+67
+00:04:31,505 --> 00:04:33,804
+especializadas completarían esa evolución.
+
+68
+00:04:36,300 --> 00:04:39,361
+El código QR lleva al repositorio del
+proyecto.
+
+69
+00:04:39,361 --> 00:04:42,301
+Gracias por acompañarme en esta
+demostración.
