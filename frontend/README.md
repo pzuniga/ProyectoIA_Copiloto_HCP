@@ -26,7 +26,7 @@ Abre [React](http://127.0.0.1:5173/). Abre «Detalles de conexión». El modelo 
 ## Prueba de la interfaz
 
 1. En «Documentos disponibles» revisa las páginas con texto que informa `GET /corpus`. Si falla, pulsa «Reintentar».
-2. Abre «Preguntas de ejemplo», elige «Cemento gris» y pulsa Enter o «Consultar». Mayús + Enter permite escribir otra línea. Se envía `POST /consultar` con `solo_fuentes: true` y `k: 3`. Con el índice de referencia, la primera cita corresponde a la página 19 de construcción.
+2. Abre «Preguntas para empezar mi proyecto». Las cinco preguntas cubren el concepto, el objetivo, la cantidad de producto, las etapas y los datos. Elige «¿Qué cantidad de producto evalúo?» y comprueba que puedes editar el ejemplo de cemento gris. Para reproducir la prueba, conserva el texto original y pulsa Enter o «Consultar». Mayús + Enter permite escribir otra línea. Se envía `POST /consultar` con `solo_fuentes: true` y `k: 3`. Con el índice de referencia, la primera cita corresponde a la página 19 de construcción.
 3. Despliega una fuente para leer su fragmento. Al editar la pregunta o cambiar de modo se elimina el resultado anterior.
 4. «Con Gemini» usa `solo_fuentes: false`. Comprueba primero el modelo y el buscador en «Detalles de conexión». «Dejar de esperar» interrumpe la espera en el navegador. Una solicitud recibida por el servidor podría continuar y generar costos.
 5. En una respuesta con citas, pulsa el número entre corchetes para abrir el fragmento. «Copiar» incluye la respuesta, el archivo y la página de cada referencia. Si falta evidencia o falló la verificación, revisa el aviso antes de continuar.

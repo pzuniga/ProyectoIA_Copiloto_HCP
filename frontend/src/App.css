@@ -12,7 +12,7 @@ button:focus-visible, label:has(:focus-visible), summary:focus-visible { outline
 button:disabled { opacity: .75; cursor: not-allowed }
 button svg, label svg, summary svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .borde { padding: 9px 16px; border-radius: 30px; border: 1px solid #cadbd2; background: #ffffff91 }
-.borde svg { color: #08775d }
+.ejemplos span { color: #08775d; font-weight: 700 }
 .borde:hover { background: #e4f2e8; border-color: #80bba6 }
 main { width: min(790px, 92%); margin: clamp(24px, 6vh, 110px) auto 0; text-align: center }
 h1 { margin: 0; font-size: clamp(30px, 4vw, 52px); letter-spacing: -.05em; line-height: 1.15; font-weight: 650 }
@@ -45,8 +45,8 @@ label:has(:checked) { background: white; box-shadow: 0 1px 5px #09291b1c; color:
 .resultado small { display: block; margin-bottom: 14px }
 #aviso { color: #745522; margin-top: 14px }
 #aviso { display: block }
-.ejemplos { margin: 0 0 18px; flex-wrap: wrap; justify-content: flex-start; gap: 10px; font-size: 14px; color: #546a62 }
-.ejemplos button { font-weight: 500; color: #274c44 }
+.ejemplos { margin: 12px 0 18px; flex-direction: column; align-items: stretch; gap: 10px; font-size: 14px; color: #546a62 }
+.ejemplos button { text-align: left; font-weight: 500; color: #274c44 }
 .paisaje { flex: 1; min-height: 160px; background: url(/andes.svg) bottom center / 100% 100% no-repeat; max-height: 36vh; margin-top: auto }
 details { text-align: left; border-top: 1px solid #dbe5de }
 #sugerencias { margin-top: 16px; border-top: 0 }

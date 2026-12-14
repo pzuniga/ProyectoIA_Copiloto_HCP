@@ -5,19 +5,24 @@ import { consultarAsistente } from '../api/cliente.js'
 // Estos ejemplos solo completan el campo. El usuario puede editar la pregunta.
 const EJEMPLOS = [
   {
-    nombre: 'Cemento gris',
-    pregunta: '¿Qué unidad declarada corresponde al cemento gris a la salida de planta?',
-    icono: 'm3 9 11-5 7 4v8l-11 5-7-4Zm0 0 7 4 11-5m-11 5v8M9 6l7 4',
+    nombre: '¿Qué es la huella de carbono de un producto?',
+    pregunta: '¿Qué es la huella de carbono de un producto y para qué sirve?',
   },
   {
-    nombre: 'Mantención minera',
-    pregunta: '¿Qué unidad declarada se usa para el servicio de mantención en minería?',
-    icono: 'M3 16h18v3H3zM5 16v-3a7 7 0 0 1 5-7m4 0a7 7 0 0 1 5 7v3m-9-5V4h4v7',
+    nombre: '¿Cómo defino el objetivo de mi proyecto?',
+    pregunta: '¿Cómo defino el objetivo de un estudio de huella de carbono de producto (HCP), el uso previsto y a quién van dirigidos los resultados?',
   },
   {
-    nombre: 'Unidad funcional',
-    pregunta: '¿Qué es una unidad funcional?',
-    icono: 'M3 6q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1ZM12 7v13',
+    nombre: '¿Qué cantidad de producto evalúo?',
+    pregunta: 'Si fabrico cemento gris, ¿para qué cantidad de producto se calcula la huella a la salida de planta (unidad declarada)?',
+  },
+  {
+    nombre: '¿Qué etapas incluyo en el cálculo?',
+    pregunta: '¿Qué etapas del ciclo de vida de un producto debo incluir en su huella de carbono?',
+  },
+  {
+    nombre: '¿Qué datos necesito reunir?',
+    pregunta: '¿Qué datos de materias primas, energía y transporte debo reunir para calcular la huella de carbono de mi producto?',
   },
 ]
 
@@ -92,7 +97,7 @@ function Asistente() {
           minLength={3}
           maxLength={1000}
           rows={3}
-          placeholder="Ej. ¿Qué es una unidad funcional?"
+          placeholder="Ej. ¿Qué es la huella de carbono de un producto?"
           value={pregunta}
           disabled={cargando}
           onKeyDown={alPresionarTecla}
@@ -129,12 +134,13 @@ function Asistente() {
       <details id="sugerencias" name="ayuda" ref={ejemplos}>
         <summary>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z" /></svg>
-          Preguntas de ejemplo
+          Preguntas para empezar mi proyecto
         </summary>
+        <small>Elige una pregunta y adáptala a tu producto o servicio antes de pulsar «Consultar».</small>
         <div className="ejemplos">
-          {EJEMPLOS.map((ejemplo) => (
+          {EJEMPLOS.map((ejemplo, indice) => (
             <button className="borde" key={ejemplo.nombre} type="button" disabled={cargando} onClick={() => elegirEjemplo(ejemplo.pregunta)}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ejemplo.icono} /></svg>
+              <span>{indice + 1}.</span>
               {ejemplo.nombre}
             </button>
           ))}
