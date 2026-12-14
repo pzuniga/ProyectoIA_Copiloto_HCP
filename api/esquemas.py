@@ -1,0 +1,73 @@
+"""Define las entradas y salidas de la API del Copiloto HCP."""
+
+from pydantic import (
+    BaseModel,  # Valida los datos de cada solicitud y respuesta.
+    ConfigDict,  # Configura la limpieza de texto y los campos admitidos.
+    Field,  # Declara límites, descripciones y ejemplos para Swagger.
+)
+
+
+class Consulta(BaseModel):
+    """Recibe una pregunta y, si procede, el antecedente de la consulta anterior."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+    pregunta: str = Field(
+        min_length=3, max_length=1000,
+        description="Pregunta sobre la huella de carbono de un producto o servicio.",
+        examples=["¿Qué unidad declarada corresponde al cemento gris a la salida de planta?"],
+    )
+    k: int | None = Field(
+        default=None, ge=1, le=8, strict=True,
+        description="Máximo de fragmentos recuperados. Si se omite, se usa la configuración del servicio.",
+    )
+    antecedente: str = Field(
+        default="", max_length=1000,
+        description="Contexto opcional del caso. La API no guarda una sesión conversacional.",
+    )
+
+
+class Salud(BaseModel):
+    """Identifica el servicio activo y los modelos configurados."""
+
+    estado: str
+    modelo_chat: str
+    modelo_embeddings: str
+
+
+class Cita(BaseModel):
+    """Vincula una referencia numerada con el fragmento recuperado."""
+
+    numero: int
+    fuente: str
+    paginas: str
+    seccion: str
+    fragmento: str
+
+
+class Metricas(BaseModel):
+    """Describe la latencia, el consumo del chat y los parámetros de recuperación."""
+
+    tiempo_ms: dict[str, float]
+    tiempo_total_ms: float
+    tokens: dict[str, int] | None
+    costo_estimado_usd: float | None
+    k: int
+    chunks_descartados: int
+    version_prompt: str
+
+
+class Respuesta(BaseModel):
+    """Devuelve el texto generado, sus referencias y las métricas de la consulta."""
+
+    respuesta: str
+    fuentes: list[str]
+    citas: list[Cita]
+    metricas: Metricas
+
+
+class ErrorAPI(BaseModel):
+    """Mantiene la misma estructura JSON para todos los errores de la API."""
+
+    codigo: str
+    mensaje: str
+    campos: list[str] = Field(default_factory=list)

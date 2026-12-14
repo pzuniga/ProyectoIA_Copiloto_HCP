@@ -8,7 +8,8 @@
 | R4 | La plantilla `hcp_v1` separa el mensaje fijo del sistema del mensaje del usuario. Se extrae el texto visible de la respuesta. | Las pruebas comprueban los roles, los delimitadores y el tratamiento de bloques de texto. |
 | R5 | Roles separados, contexto delimitado y detección previa de instrucciones sospechosas en preguntas y fragmentos. | El bloqueo por consola ocurre antes de la búsqueda. También se verifica que no se llame al modelo si todas las fichas se descartan. |
 | R6 | Las búsquedas técnicas excluyen los seis casos ficticios. Los fragmentos conservan el archivo, la sección y las páginas. | [Evidencia de indexación y búsqueda](evidencia_R6.md). |
-| R8 | Pytest usa una base temporal y un modelo simulado. | Pruebas de R4, R5 y R6 disponibles. Falta probar R7 cuando se incorpore la API. |
+| R7 | FastAPI expone la salud y la consulta. Pydantic comprueba entradas y respuestas. La API documenta los errores en Swagger. | [Validación de rutas y errores](validacion_etapa_4.md). |
+| R8 | Pytest usa una base temporal y un modelo simulado. | Hay pruebas de R4, R5, R6 y R7. La suite de la etapa 4 aprobó los 37 casos. |
 | R12 | Cada intento de consulta genera una línea JSONL, incluidos los bloqueos y errores. | Se verifican estados, tiempos, consumo, costos y ocultación básica de datos. Se cotejaron ocho registros de consola, incluidas siete llamadas reales al modelo. |
 
 ## Cómo se forma una respuesta
@@ -20,6 +21,12 @@
 5. Devolver texto, fuentes utilizadas, citas y métricas. Si faltan referencias válidas, pedir más antecedentes. Solo se admiten preguntas de aclaración sin cita. La presencia de un número válido no demuestra que la fuente respalde la afirmación. Esa revisión forma parte de las dos consultas de control.
 
 Se eligió una cadena porque el recorrido es conocido y no hace falta que el modelo decida qué herramienta ejecutar. El buscador aporta las referencias del corpus. Gemini se usa para la redacción y los embeddings con los clientes ya configurados. La sesión conserva solo la última pregunta aceptada en memoria. Los registros no se usan como historial de conversación.
+
+## Contrato de la API
+
+La ruta de consulta delega en el mismo servicio que usa la consola. La inyección de dependencias permite sustituir el servicio en las pruebas sin conexiones externas. La API admite preguntas de hasta 1.000 caracteres para incluir el caso empresarial de PF03 y limita el número de fragmentos al rango que admite el indexador. Cada solicitud lleva su propio antecedente opcional, por lo que el servicio puede reutilizar el índice sin compartir el historial de los usuarios.
+
+La ruta de salud responde sin consumir cuota. Las entradas que no cumplen el esquema reciben HTTP 422 antes de entrar en la cadena. Los bloqueos y los fallos durante la consulta quedan en el registro del servicio.
 
 ## Lectura de las métricas
 

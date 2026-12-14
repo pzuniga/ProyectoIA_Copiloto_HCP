@@ -2,6 +2,8 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
+**Etapa 4.** La API de FastAPI expone la cadena a través de `POST /consultar`. Se probaron las rutas con Uvicorn, las entradas con Pydantic y las respuestas con un modelo simulado. Queda confirmar la consulta HTTP con Gemini en una terminal con conexión. Consulta la [matriz de la API](docs/validacion_etapa_4.md).
+
 **Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
 
 **Etapa 2 completada.** El indexador guardó 41 fichas de HuellaChile v2 en Chroma con embeddings de Gemini. Al repetir la carga, las 41 permanecieron sin cambios. Las búsquedas sobre cemento y mantención minera recuperaron la ficha esperada en primer lugar. La [evidencia de R6](docs/evidencia_R6.md) distingue las búsquedas con Gemini de las pruebas locales.
@@ -16,7 +18,7 @@ Desde PowerShell, en la carpeta del proyecto, ejecuta estos comandos. Puedes usa
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-Las pruebas cubren la configuración, recuperación documental (R6), prompts (R4), seguridad (R5), citas y métricas (R12). Usan Chroma en un directorio temporal y respuestas simuladas, sin llamadas a Gemini.
+Las pruebas cubren la configuración, recuperación documental (R6), prompts (R4), seguridad (R5), citas, métricas (R12) y la API (R7). Usan Chroma en un directorio temporal y respuestas simuladas, sin llamadas a Gemini.
 
 ## Instalar una copia nueva
 
@@ -68,6 +70,49 @@ Con la clave y conexión disponibles, ejecuta el indexador sin `--local`. Gemini
 | CHUNK_OVERLAP | 80 | Caracteres compartidos entre fragmentos contiguos |
 | K_POR_DEFECTO | 4 | Máximo inicial de fragmentos por consulta |
 | TIPO_BUSQUEDA | similarity | Recuperación por similitud |
+
+## Ejecutar la API en Windows (R7)
+
+Abre PowerShell en la raíz del proyecto. Para las consultas con Gemini se necesitan la clave local y el índice de la etapa 2. Si ya preparaste ambos, inicia directamente el servidor.
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+```
+
+Mantén esa terminal abierta. Para detener el servidor usa Ctrl+C. Si el puerto está ocupado, elige otro y actualiza las direcciones de los ejemplos.
+
+| Ruta local | Uso |
+|---|---|
+| [GET /salud](http://127.0.0.1:8000/salud) | Comprueba que la API responde e identifica los modelos configurados. Es independiente de la disponibilidad de Gemini. |
+| [GET /docs](http://127.0.0.1:8000/docs) | Abre Swagger UI para ejecutar las consultas de ejemplo. |
+| [GET /openapi.json](http://127.0.0.1:8000/openapi.json) | Describe las rutas y los esquemas de entrada, salida y error. |
+| `POST /consultar` | Recibe una pregunta y devuelve la respuesta, las fuentes, las citas y las métricas. |
+
+### Consulta desde Swagger
+
+1. Abre [Swagger UI](http://127.0.0.1:8000/docs) y despliega **POST /consultar**.
+2. Pulsa **Try it out**, selecciona el ejemplo de cemento y pulsa **Execute**. Repite con mantención minera.
+3. Comprueba la unidad, el texto citado y las métricas de cada respuesta. El ejemplo de bloqueo debe devolver HTTP 400.
+4. Cambia `k` a 9 en una consulta válida. Debe aparecer un error 422 con el campo `k`.
+
+### Consulta desde una segunda terminal
+
+El siguiente ejemplo usa UTF-8 para conservar las tildes en Windows PowerShell.
+
+```powershell
+$base = 'http://127.0.0.1:8000'
+Invoke-RestMethod -Uri "$base/salud"
+$datos = @{
+    pregunta = '¿Qué unidad declarada corresponde al cemento gris a la salida de planta?'
+    k = 4
+} | ConvertTo-Json
+$resultado = Invoke-RestMethod -Method Post -Uri "$base/consultar" -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($datos))
+$resultado | ConvertTo-Json -Depth 8
+```
+
+La petición requiere `pregunta` (3 a 1.000 caracteres). Admite `k` (entero entre 1 y 8, por defecto 4 en este proyecto) y `antecedente` (hasta 1.000 caracteres). Para mantener el contexto entre solicitudes, incluye el producto, el sector y el límite del estudio en el antecedente. Cada petición es independiente.
+
+Los errores mantienen los campos `codigo`, `mensaje` y `campos`. Consulta la [guía de respuestas HTTP](docs/validacion_etapa_4.md) si el servicio devuelve un error.
 
 ## Consultar el Copiloto desde PowerShell
 
@@ -126,7 +171,8 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Exponer el servicio en FastAPI y completar las pruebas de la API sin llamadas al modelo.
-2. Verificar Docker Compose, documentación, diagramas y video de hasta cinco minutos.
+1. Confirmar las respuestas reales de Gemini por HTTP y revisar la matriz de evaluación.
+2. Preparar Docker Compose y verificar la persistencia del índice.
+3. Completar la documentación, los diagramas y el video de hasta cinco minutos.
 
 El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.
