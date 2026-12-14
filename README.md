@@ -4,6 +4,8 @@
 
 Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revisar la página que respalda cada resultado. La [entrega de Gate 3](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main), con las 41 fichas, el video y las evidencias R1 a R13, se conserva en `main`.
 
+[Revisión R1 a R13, diagramas y prueba con fichas sin PDF](docs/revision_obligatorios.md) · [Video de la entrega original con Docker y JSONL](docs/demo_copiloto_hcp.mp4)
+
 ## Demostración con Gemini 3.5 Flash-Lite
 
 [Ver la demostración del Gate 3 mejorado (MP4, 2 min 40 s)](docs/demo_gate3_mejorado.mp4)
