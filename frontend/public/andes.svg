@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 320" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="valle" x2="0" y2="1">
+      <stop stop-color="#f6f9f5"/><stop offset="1" stop-color="#d3e8db"/>
+    </linearGradient>
+    <g id="turbina">
+      <path d="M-5 150-2 1H2L5 150Z" fill="#639e90"/>
+      <path d="M0 150V1H2L5 150Z" fill="#faffef"/>
+      <g fill="#509387">
+        <path id="aspa" d="M0 1-4-18Q-5-32 0-90L2-22 1 0Z"/>
+        <use xlink:href="#aspa" transform="rotate(120)"/>
+        <use xlink:href="#aspa" transform="rotate(240)"/>
+        <circle r="5"/>
+      </g>
+      <circle r="3" fill="#fbffec"/>
+    </g>
+    <path id="pino" d="M0 0-8 27-4 25-12 43-7 41-15 56H15L7 41 12 43 4 25 8 27Z"/>
+    <g id="arboleda">
+      <use xlink:href="#pino" transform="translate(0 14) scale(.65)"/>
+      <use xlink:href="#pino" x="12"/>
+      <use xlink:href="#pino" transform="translate(28 12) scale(.8)"/>
+      <use xlink:href="#pino" transform="translate(41 20) scale(.6)"/>
+      <use xlink:href="#pino" x="55" y="4"/>
+    </g>
+  </defs>
+  <path fill="url(#valle)" d="M0 0H1440V320H0Z"/>
+  <circle cx="284" cy="133" r="60" fill="#f6d38c"/>
+  <g fill="#fff" opacity=".85">
+    <path d="M92 94q12-9 29-7 18-22 41-5 30-6 39 12Z"/>
+    <path d="M302 123q17-13 41-11 21-24 46-2 35-4 44 13Z"/>
+    <path d="M957 113q10-8 29-7 16-24 37-7 13-1 29 14Z"/>
+  </g>
+  <path fill="none" stroke="#60978a" stroke-linecap="round" stroke-width="2" d="M398 75q8-1 11 5 2-6 10-6m6-15q6-2 10 4 2-5 8-5m-7 30q5-1 7 3 3-5 8-5"/>
+  <path fill="#c3ddd3" d="M0 64 77 98 126 81 239 151 329 135 403 156 471 138 537 167 626 146 766 198 964 126 1033 150 1148 97 1224 144 1364 84 1440 106V320H0Z"/>
+  <path fill="#94c6ba" d="M0 114 38 124 99 109 124 118 170 92 197 79 220 97 242 103 277 131 319 149 354 143 419 176 465 165 667 214 849 179 897 155 941 163 1046 109 1080 122 1114 120 1201 166 1329 119 1440 75V320H0Z"/>
+  <path fill="#f6fcf5" d="m134 113 36-21 27-13 23 18 22 6 33 27-48-21-5 5-26-20-16 15-6-6Zm860 23 52-27 34 13 34-2 42 23-45-12-17 5-18-8-17 6-13-13-14 10-5-4Z"/>
+  <path fill="#79b1a6" d="M0 96Q92 109 194 158T449 184Q585 183 731 236L1022 161Q1129 125 1232 165L1440 97V320H0Z"/>
+  <use xlink:href="#turbina" transform="translate(1096 130) scale(.63)"/>
+  <use xlink:href="#turbina" transform="translate(1218 98) scale(.98)"/>
+  <use xlink:href="#turbina" transform="translate(1345 126) scale(.78)"/>
+  <path fill="#4a9585" d="M0 130Q139 124 298 192T702 227Q920 196 1030 210T1288 181L1440 146V320H0Z"/>
+  <path fill="#b6d79f" d="M290 233Q498 206 723 231T1134 221L1440 172V320H0Z"/>
+  <path fill="#edf5db" d="M533 320Q545 294 740 277T688 232Q1020 264 783 288T691 320Z"/>
+  <path fill="#74af81" d="M1032 262 1292 193 1440 170V320H762Z"/>
+  <g fill="#367e70">
+    <use xlink:href="#arboleda" transform="translate(52 135) scale(1.4)"/>
+    <use xlink:href="#arboleda" transform="translate(178 158) scale(1.2)"/>
+    <use xlink:href="#arboleda" transform="translate(259 193) scale(.7)"/>
+    <use xlink:href="#arboleda" transform="translate(1290 174) scale(.8)"/>
+    <path d="M0 162Q268 223 484 249T717 320H0ZM820 320Q1035 256 1179 247T1440 175V320Z"/>
+  </g>
+  <g fill="#175c52">
+    <use xlink:href="#arboleda" transform="translate(-10 128) scale(2.2)"/>
+    <use xlink:href="#arboleda" transform="translate(135 193) scale(1.35)"/>
+    <use xlink:href="#arboleda" transform="translate(230 228) scale(1.1)"/>
+    <use xlink:href="#arboleda" transform="translate(1185 225) scale(1.25)"/>
+    <use xlink:href="#arboleda" transform="translate(1274 169) scale(1.7)"/>
+    <use xlink:href="#arboleda" transform="translate(1390 111) scale(2.4)"/>
+    <path d="M0 204Q224 260 512 320H0ZM1010 320Q1327 253 1440 192V320Z"/>
+  </g>
+</svg>

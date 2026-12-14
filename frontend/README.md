@@ -1,6 +1,6 @@
-# React y Vite | Etapa 14.2.1
+# React y Vite | Etapa 14.2.2
 
-Esta pantalla comprueba la comunicación con FastAPI (R7). El formulario de consulta sigue disponible en la interfaz original del puerto 8002. Este paso no usa Gemini ni requiere claves en React.
+Esta vista previa conserva la identidad visual, el selector de modo y los acordeones. Solo consulta la salud de FastAPI (R7). El formulario de consulta sigue disponible en la interfaz original del puerto 8002. Este paso no usa Gemini ni requiere claves en React.
 
 ## Cómo ejecutar en Windows
 
@@ -20,7 +20,15 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Abre [React](http://127.0.0.1:5173/). El modelo mostrado debe coincidir con el de FastAPI. La rama develop usa por defecto `gemini-3.5-flash-lite`. Si aparece otro nombre, revisa el proceso o contenedor del puerto 8002 y sus variables de entorno. Reiniciar Vite por sí solo no cambia ese valor.
+Abre [React](http://127.0.0.1:5173/). Abre «Detalles de conexión». El modelo mostrado debe coincidir con el de FastAPI. La rama develop usa por defecto `gemini-3.5-flash-lite`. Si aparece otro nombre, revisa el proceso o contenedor del puerto 8002 y sus variables de entorno. Reiniciar Vite por sí solo no cambia ese valor.
+
+## Prueba de la interfaz
+
+Abre «Preguntas de ejemplo» y elige «Cemento gris». El acordeón se cierra y el foco vuelve a la pregunta editable. Cambia a «Con Gemini» para ver el aviso. El texto se conserva. El botón Consultar permanece desactivado hasta integrar el envío en la etapa 14.2.3.
+
+En «Documentos de referencia», comprueba que aparecen las ocho entradas de `docs/catalogo_corpus.json`. Este listado describe el catálogo previsto. La próxima etapa consultará la cobertura del índice en ejecución mediante `/corpus`.
+
+`Asistente.jsx` usa `useState` para la pregunta y el modo, y `useRef` para el foco y el acordeón. `Documentos.jsx` recorre las fuentes con `.map()`. Los tres acordeones comparten el atributo HTML `name` para que solo quede uno abierto.
 
 ## Qué demostrar
 
