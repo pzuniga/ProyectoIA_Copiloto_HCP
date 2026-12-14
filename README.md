@@ -4,6 +4,10 @@
 
 Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revisar la página que respalda cada resultado. La [entrega de Gate 3](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main), con las 41 fichas, el video y las evidencias R1 a R13, se conserva en `main`.
 
+## Gate 3 mejorado | Gemini 3.5 Flash-Lite
+
+Consulta la [matriz de cierre y el guion de demostración](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
+
 ## Validaciones de desarrollo
 
 - [Etapa 8. Interfaz y consultas sobre los PDF](docs/validacion_etapa_8.md)
@@ -75,7 +79,7 @@ La API valida la entrada y filtra los fragmentos antes de generar. Recupera hast
 
 ## Etapa 12.1 | Interpretación de las fuentes
 
-La [versión anterior del prompt](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/163cf0f876affecf0bd9d0343401be1b0227cb44/src/prompts.py) y las [seis respuestas de referencia](docs/validacion_etapa_11_3.md) permiten comparar el cambio. En [hcp_pdf_v4](src/prompts.py) el mensaje de sistema pide conservar el carácter de cada afirmación y las negaciones, identificar ejemplos y citar las condiciones y excepciones presentes en la evidencia. Se conservan el mensaje humano, el recuperador y el formato de las citas.
+La [versión anterior del prompt](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/163cf0f876affecf0bd9d0343401be1b0227cb44/src/prompts.py) y las [seis respuestas de referencia](docs/validacion_etapa_11_3.md) permiten comparar el cambio. En [hcp_pdf_v5](src/prompts.py) el mensaje de sistema pide conservar el carácter de cada afirmación y las negaciones, identificar ejemplos y citar las condiciones y excepciones presentes en la evidencia. La versión v5 añade cinco ejemplos genéricos de traducción al mensaje de sistema. Se conservan el mensaje humano, el recuperador y el formato de las citas.
 
 Para probar PACT-02 con el índice real de Windows ya preparado, ejecuta en PowerShell desde la raíz del proyecto y con el entorno virtual activo. El ajuste de búsqueda se aplica a esa sesión. La consulta usa Gemini y puede generar costos.
 
@@ -84,7 +88,7 @@ $env:BUSQUEDA_PDF = "chroma"
 python -m src.rag_cadena "En PACT v3.0, ¿cómo se trata el peso del envase en la unidad declarada y cómo se tratan sus emisiones en la huella del producto?" --k 3
 ```
 
-Comprueba que las métricas indiquen `hcp_pdf_v4`, `chroma` y k = 3. La respuesta debe distinguir la exclusión del peso del envase de la recomendación de incluir sus emisiones, con respaldo en la página 28. Como contraste, en GHG-01 debe mantener la obligación de recoger datos primarios para los procesos propios o controlados. Si cambia la evidencia recuperada, registra esa diferencia al comparar con la versión anterior.
+Comprueba que las métricas indiquen `hcp_pdf_v5`, `chroma` y k = 3. La respuesta debe distinguir la exclusión del peso del envase de la recomendación de incluir sus emisiones, con respaldo en la página 28. Como contraste, en GHG-01 debe mantener la obligación de recoger datos primarios para los procesos propios o controlados. Si cambia la evidencia recuperada, registra esa diferencia al comparar con la versión anterior.
 
 Para R4 y R8, las [pruebas de la cadena](tests/test_rag_cadena.py) comprueban qué reglas recibe el modelo simulado, la separación de roles, la conservación del pasaje y la versión registrada. La revisión de la respuesta real requiere ejecutar la consulta y contrastarla con la fuente.
 
