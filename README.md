@@ -88,6 +88,24 @@ Comprueba que las métricas indiquen `hcp_pdf_v4`, `chroma` y k = 3. La respuest
 
 Para R4 y R8, las [pruebas de la cadena](tests/test_rag_cadena.py) comprueban qué reglas recibe el modelo simulado, la separación de roles, la conservación del pasaje y la versión registrada. La revisión de la respuesta real requiere ejecutar la consulta y contrastarla con la fuente.
 
+### Etapa 12.1.5 | Diagnóstico de errores (R7, R8 y R12)
+
+En la revisión de PACT-02 con v4, la respuesta excluyó el peso del envase y recomendó incluir sus emisiones, con cita de la página 28. En GHG-01 fallaron dos consultas durante la generación (221,06 y 244,37 s totales). Solo en la segunda se confirmó HTTP 503 de Gemini. La interpretación de la obligación sigue pendiente.
+
+Cuando falla una consulta, revisa el último registro en PowerShell sin imprimir la pregunta.
+
+```powershell
+Get-Content logs/registro_rag.jsonl -Tail 1 -Encoding UTF8 |
+    ConvertFrom-Json |
+    Select-Object estado, etapa_error, tipo_error, codigo_http_proveedor, tiempo_ms, tokens, costo_estimado_usd
+```
+
+Para los errores nuevos, `etapa_error` distingue seguridad, búsqueda, armado del prompt y generación. Se guarda el nombre de la excepción y el código HTTP del proveedor si se conoce. Un valor nulo en tokens o costo indica consumo desconocido. El registro cuenta consultas al servicio RAG, no los intentos internos del cliente.
+
+La consola y FastAPI usan mensajes predefinidos. La API conserva HTTP 503 para la dependencia no disponible y distingue el código original de Gemini en el mensaje cuando existe. Un error interno inesperado conserva HTTP 500. Se mantienen los reintentos y tiempos de espera del cliente.
+
+Para reproducir el diagnóstico sin llamar al proveedor, ejecuta `python -m pytest -q tests/test_rag_cadena.py tests/test_api.py -k "fallo_generacion or gemini_503 or fallo_y_privacidad"`. Estas pruebas aplican el manejo de excepciones y la medición por etapa del módulo 2 (bloques 12, 20 y 28).
+
 ## Verificar la instalación
 
 - [Inventario](http://127.0.0.1:8002/corpus), [salud](http://127.0.0.1:8002/salud) y [Swagger](http://127.0.0.1:8002/docs).

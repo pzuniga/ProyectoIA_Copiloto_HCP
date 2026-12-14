@@ -3,11 +3,11 @@
 from fastapi import FastAPI  # Registra los manejadores en la aplicación.
 from fastapi.exceptions import RequestValidationError  # Identifica solicitudes inválidas.
 from fastapi.responses import JSONResponse  # Devuelve el estado HTTP y el cuerpo JSON.
-from langchain_google_genai._common import GoogleGenerativeAIError  # Identifica fallos de Gemini.
 from starlette.exceptions import HTTPException  # Incluye rutas inexistentes y métodos incorrectos.
 
 from api.esquemas import ErrorAPI  # Define los campos comunes de los errores.
 from src.config import ConfiguracionError  # Detecta una configuración incompleta.
+from src.errores_gemini import ERRORES_GEMINI, mensaje_gemini  # Comparte el diagnóstico con la consola.
 from src.prevencion_prompt_inyection import IntentoDeInyeccionError  # Identifica bloqueos preventivos.
 from src.rag_indexer import VectorStoreVacio  # Detecta la falta de un índice utilizable.
 from src.vectores_pdf import IndiceIncompleto  # Distingue un índice vectorial desactualizado.
@@ -53,7 +53,7 @@ async def servicio_no_disponible(request, exc):
         return error(503, "indice_no_disponible", "Prepara el índice con python -m src.indice_pdf.")
     if isinstance(exc, ConfiguracionError):
         return error(503, "configuracion_incompleta", "Revisa la configuración local de Gemini.")
-    return error(503, "gemini_no_disponible", "No se pudo completar la consulta a Gemini.")
+    return error(503, "gemini_no_disponible", mensaje_gemini(exc))
 
 
 async def error_interno(request, exc):
@@ -66,6 +66,6 @@ def registrar(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, error_http)
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(IntentoDeInyeccionError, consulta_bloqueada)
-    for tipo in (VectorStoreVacio, ConfiguracionError, GoogleGenerativeAIError, ConnectionError, TimeoutError):
+    for tipo in (VectorStoreVacio, ConfiguracionError, *ERRORES_GEMINI):
         app.add_exception_handler(tipo, servicio_no_disponible)
     app.add_exception_handler(Exception, error_interno)

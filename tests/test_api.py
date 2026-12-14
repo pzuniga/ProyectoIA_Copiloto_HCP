@@ -5,6 +5,9 @@ from unittest.mock import Mock  # Simula la respuesta del modelo y fallos contro
 
 import pytest  # Organiza las pruebas y sus variantes.
 from fastapi.testclient import TestClient  # Envía solicitudes a la aplicación en memoria.
+from google.genai.errors import ServerError  # Simula el error original de Gemini.
+from langchain_core.documents import Document  # Aporta evidencia de prueba al chat.
+from langchain_google_genai.chat_models import GoogleAPIError  # Reproduce el fallo de GHG-01.
 from langchain_core.messages import AIMessage  # Representa una respuesta simulada de Gemini.
 
 from api.main import app  # Aplicación que se expone con Uvicorn.
@@ -113,6 +116,26 @@ def test_fallos_del_servicio(cliente, servicio, excepcion, estado, codigo):
     assert set(respuesta.json()) == {"codigo", "mensaje", "campos"}
     assert respuesta.json()["codigo"] == codigo
     assert "detalle reservado" not in respuesta.text
+
+
+def test_gemini_503_en_generacion(cliente, servicio, tmp_path):
+    """Reproduce la excepción de GHG-01 y comprueba la API y su registro."""
+    ficha = Document(page_content="Pasaje local", metadata={
+        "fuente": "guia.pdf", "seccion": "Datos primarios", "paginas": "49",
+    })
+    servicio.vector_store.as_retriever.return_value.invoke.return_value = [ficha]
+    detalle = {"error": {"code": 503, "message": "detalle reservado"}}
+    fallo = GoogleAPIError(503, detalle)
+    fallo.__cause__ = ServerError(503, detalle)
+    servicio.modelo.invoke.side_effect = fallo
+    respuesta = cliente.post("/consultar", json={"pregunta": "¿Qué datos son obligatorios?", "k": 3})
+    assert respuesta.status_code == 503
+    datos = respuesta.json()
+    assert datos["codigo"] == "gemini_no_disponible" and datos["campos"] == []
+    assert "HTTP 503" in datos["mensaje"] and "Buscar en PDF" in datos["mensaje"]
+    registro = json.loads((tmp_path / "registro_rag.jsonl").read_text(encoding="utf-8"))
+    assert registro["codigo_http_proveedor"] == 503 and registro["etapa_error"] == "generacion"
+    assert "reservado" not in respuesta.text and "reservado" not in str(registro)
 
 
 def test_rutas_y_json_invalido(cliente):
