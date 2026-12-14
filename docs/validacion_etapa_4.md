@@ -1,8 +1,24 @@
 # Etapa 4 | Validación de FastAPI
 
-La API respondió con Uvicorn en la dirección local de Windows. Se verificaron el acceso a la documentación, la validación de entradas y los errores. La integración de las consultas con Chroma se probó con vectores locales y respuestas simuladas. La generación real a través de HTTP sigue pendiente por un fallo de resolución DNS en el entorno de prueba.
+**Etapa cerrada el 14 de diciembre de 2026.** Se verificaron las rutas, la documentación de Swagger, la validación con Pydantic y el formato común de los errores (R7). Pasaron las 37 pruebas automatizadas sin llamadas externas (R8). En una comprobación independiente, las dos consultas de control se ejecutaron desde Swagger con Gemini y devolvieron HTTP 200.
 
-## Resultados de la prueba HTTP
+## Consultas reales desde Swagger
+
+Se comprobó el código de la respuesta del servidor en `POST /consultar`. Se contrastó la cita [1] de cada respuesta con la ficha correspondiente y se revisaron las métricas en `logs/registro_rag.jsonl`. Ambos registros indican `respondida`, modelo `gemini-3.6-flash`, versión `hcp_v1`, `k = 4` y cero fragmentos descartados.
+
+| Caso | HTTP | Unidad declarada y alcance | Respaldo en el corpus |
+|---|---|---|---|
+| Cemento gris | 200 | 1 tonelada de cemento gris a la salida de planta. Es el ejemplo de la guía para la condición consultada. | [CON_declarada.txt](corpus/CON_declarada.txt), sección 1.6.3, tabla 4, pp. 19 a 20. |
+| Mantención minera | 200 | Una hora de mantención ejecutada. El contrato precisa la prestación y el criterio para contar las unidades completadas. | [MIN_servicio.txt](corpus/MIN_servicio.txt), capítulo 4, tabla 4, pp. 30 a 33. |
+
+| Caso | Hora UTC | Tiempo total (s) | Tokens de entrada | Tokens de salida | Total | Costo estimado del chat (USD) |
+|---|---|---:|---:|---:|---:|---:|
+| Cemento gris | 05:02:58 | 4,330 | 833 | 310 | 1.143 | 0,00178725 |
+| Mantención minera | 05:06:47 | 21,131 | 874 | 506 | 1.380 | 0,00255300 |
+
+La búsqueda tardó cerca de 1,07 s en ambos casos. La generación tardó 3,26 s para cemento y 20,06 s para mantención. Son mediciones individuales. El [costo estimado](decisiones_tecnicas.md#lectura-de-las-métricas) excluye los embeddings.
+
+## Pruebas HTTP iniciales en el entorno de prueba
 
 | Solicitud | Estado obtenido | Evidencia |
 |---|---|---|
@@ -51,11 +67,11 @@ El cliente puede leer el mismo esquema JSON ante un error. Al recibir un valor d
 | 503 | gemini_no_disponible | Comprobar conexión, servicio, cuota y disponibilidad del modelo. |
 | 500 | error_interno | Revisar la terminal del servidor y el registro del servicio. |
 
-## Comprobación pendiente con Gemini
+## Cómo repetir la comprobación con Gemini
 
-Inicia el servidor según el [README](../README.md). Ejecuta en Swagger los ejemplos de cemento y mantención. Para cerrar la validación real de la API se esperan dos respuestas HTTP 200 con citas pertinentes, las métricas del proveedor y un registro por consulta. Revisa que el cemento se exprese por tonelada a la salida de planta y la mantención por hora de servicio ejecutada, según la guía y las condiciones del caso.
+Inicia el servidor según el [README](../README.md). Ejecuta en Swagger los ejemplos de cemento y mantención. Comprueba que cada respuesta tenga estado HTTP 200, que el fragmento citado respalde la unidad declarada y que las métricas coincidan con el registro de esa consulta. Los tiempos y el consumo pueden variar entre ejecuciones.
 
-Para ver los últimos dos registros después de esas consultas, ejecuta desde la raíz del proyecto:
+Ejecuta el siguiente comando desde la raíz del proyecto para ver los dos últimos registros.
 
 ```powershell
 Get-Content -LiteralPath .\logs\registro_rag.jsonl -Encoding UTF8 -Tail 2

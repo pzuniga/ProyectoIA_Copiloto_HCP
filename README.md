@@ -2,7 +2,7 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
-**Etapa 4.** La API de FastAPI expone la cadena a través de `POST /consultar`. Se probaron las rutas con Uvicorn, las entradas con Pydantic y las respuestas con un modelo simulado. Queda confirmar la consulta HTTP con Gemini en una terminal con conexión. Consulta la [matriz de la API](docs/validacion_etapa_4.md).
+**Etapa 4 cerrada.** Las consultas de cemento gris y mantención minera devolvieron HTTP 200 desde Swagger con Gemini. Las dos respuestas citaron la ficha esperada y sus métricas coincidieron con el registro local. Pasaron las 37 pruebas automatizadas, incluidas 16 de la API. La [matriz de la API](docs/validacion_etapa_4.md) detalla los resultados y los tiempos.
 
 **Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
 
@@ -171,7 +171,7 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Confirmar las respuestas reales de Gemini por HTTP y revisar la matriz de evaluación.
+1. Revisar la matriz de evaluación del RAG.
 2. Preparar Docker Compose y verificar la persistencia del índice.
 3. Completar la documentación, los diagramas y el video de hasta cinco minutos.
 

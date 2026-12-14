@@ -42,4 +42,6 @@ Los patrones de seguridad cubren intentos frecuentes y no garantizan detectar to
 
 La [validación de la etapa 3](validacion_etapa_3.md) confirmó la generación con Gemini en PowerShell para los dos casos de control. La cadena bloqueó la entrada de prueba antes de iniciar la búsqueda. El costo calculado con los tokens de entrada y salida coincide con los registros. Las 21 pruebas automatizadas se aprobaron sin llamadas externas.
 
+En la [etapa 4](validacion_etapa_4.md) se repitieron ambos casos desde Swagger con Gemini. Cada solicitud devolvió HTTP 200 y dejó un registro con estado `respondida`. Las fichas citadas respaldan las dos unidades declaradas en los casos consultados.
+
 La sesión conserva una sola pregunta. En una conversación larga puede perder el producto inicial. En consultas abiertas conviene pedir explícitamente la unidad medible y comprobar que la ficha citada respalda la recomendación.
