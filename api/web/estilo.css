@@ -1,0 +1,63 @@
+* { box-sizing: border-box }
+:root { font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #123f37; background: #f6f9f5 }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column }
+header, .marca, button, .barra, .modos, label, .ejemplos { display: flex; align-items: center }
+header, .barra { justify-content: space-between }
+header { padding: 26px 6% }
+.marca { gap: 10px; font-size: 22px; font-weight: 700; letter-spacing: -.7px }
+button, label, summary { cursor: pointer; font: inherit; font-weight: 600 }
+button, label { border: 0; gap: 8px; font-size: 14px; background: transparent; color: inherit }
+button:focus-visible, label:has(:focus-visible), summary:focus-visible { outline: 3px solid #c38a2c }
+button:disabled, label:has(:disabled) { opacity: .65; cursor: wait }
+button svg, label svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.borde { padding: 9px 16px; border-radius: 30px; border: 1px solid #cadbd2; background: #ffffff91 }
+.borde svg { color: #08775d }
+.borde:hover { background: #e4f2e8; border-color: #80bba6 }
+main { width: min(790px, 92%); margin: clamp(24px, 9vh, 110px) auto 0; text-align: center }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 52px); letter-spacing: -.05em; line-height: 1.15; font-weight: 650 }
+.bajada { color: #506962; font-size: clamp(16px, 1.5vw, 19px); margin: 12px 0 32px }
+#consulta, section, dialog { background: white; border-radius: 22px; padding: 20px; border: 1px solid #d4e3d9; box-shadow: 0 8px 32px #1748310d, 0 2px 5px #17483108 }
+#consulta:focus-within { border-color: #509880 }
+textarea { font: inherit; color: #163c35; font-size: 18px; width: 100%; resize: vertical; outline: none; border: 0; padding: 4px; min-height: 94px }
+textarea::placeholder { color: #74867e }
+.modos { padding: 4px; border-radius: 13px; background: #eff4f1 }
+label { padding: 8px 13px; border-radius: 10px; color: #50635d; position: relative }
+input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+label:has(:checked) { background: white; box-shadow: 0 1px 5px #09291b1c; color: #00684f }
+.enviar { background: #006751; color: white; border-radius: 12px; padding: 13px 21px; gap: 14px; font-size: 15px }
+.enviar:hover { background: #014f41 }
+#aviso { color: #745522; margin-top: 14px }
+#aviso:not([hidden]) { display: block }
+.ejemplos { margin: 24px auto 0; flex-wrap: wrap; justify-content: center; gap: 10px; font-size: 14px; color: #546a62 }
+.ejemplos button { font-weight: 500; color: #274c44 }
+.paisaje { flex: 1; min-height: 210px; background: url(/web/andes.svg) bottom center / 100% 100% no-repeat; max-height: 36vh; margin-top: auto }
+#estado { color: #81421d; margin: 18px 0 0 }
+section, dialog { text-align: left; color: #163b32; padding: 26px; overflow-wrap: anywhere }
+section { scroll-margin-top: 18px }
+h2 { margin: 0; font-size: 21px; letter-spacing: -.4px }
+#respuesta { white-space: pre-line; line-height: 1.7 }
+details { border-top: 1px solid #dde7de; padding: 15px 0 4px; margin-top: 12px }
+summary { color: #05694f }
+details p { font-size: 15px; color: #354f47; line-height: 1.65 }
+small, #cobertura { color: #536b60 }
+mark { background: #e0f3bb; color: inherit }
+dialog { width: min(540px,94%); max-height: 88svh }
+dialog::backdrop { background: #0e302b66 }
+dialog button { float: right; font-size: 24px; line-height: 1 }
+ul { margin: 0; padding: 0; list-style: none }
+li { padding: 12px 0; border-top: 1px solid #dbe3df }
+li small { display: block }
+@media (max-width: 620px) {
+  header { padding: 18px 4% }
+  .marca { font-size: 18px; gap: 5px }
+  .marca svg { width: 31px }
+  main { margin-top: 5vh }
+  .barra { flex-direction: column; gap: 12px }
+  .borde, label { padding: 8px 10px; font-size: 13px; gap: 5px }
+  #consulta, section, dialog { padding: 16px }
+  .modos, .enviar { width: 100%; justify-content: center }
+  label { flex: 1; justify-content: center; padding: 8px 2px }
+  .ejemplos { gap: 7px; margin-top: 17px }
+  .ejemplos span { width: 100% }
+  .paisaje { min-height: 150px; background-size: 140% 100%; background-position: 77% bottom }
+}

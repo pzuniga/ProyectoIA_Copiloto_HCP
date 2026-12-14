@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Copiloto HCP · Consulta documental</title>
+  <link rel="stylesheet" href="/web/estilo.css">
+  <script src="/web/consulta.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="marca">
+      <svg width="39" height="42" viewBox="0 0 40 42" aria-hidden="true">
+        <path fill="#006752" d="M20 0 38 10v21L20 42 2 31V10Z"/>
+        <path fill="#bde78e" d="M30 9C29 22 33 29 15 30Q27 19 26 16L13 28C6 14 22 15 30 9"/>
+      </svg>
+      Copiloto HCP
+    </div>
+    <button id="catalogo" class="borde" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><path d="M4 4v16m4-16v16m4-14v14m4-16 5 15"/></svg>
+      <span id="cuenta">Documentos</span>
+    </button>
+  </header>
+  <main>
+    <h1>¿Qué quieres consultar?</h1>
+    <p class="bajada">Explora guías y normas sobre huella de carbono de producto.</p>
+    <form id="consulta">
+      <textarea id="pregunta" aria-label="Tu pregunta" required minlength="3" maxlength="1000"
+        placeholder="Escribe tu pregunta aquí…" rows="3"></textarea>
+      <div class="barra">
+        <div class="modos" role="group" aria-label="Tipo de consulta">
+          <label><input type="radio" name="modo" value="local" checked>
+            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+            Buscar en PDF</label>
+          <label><input type="radio" name="modo" value="ia">
+            <svg viewBox="0 0 24 24"><path d="M10 4Q10 13 2 13q8 0 8 9 0-9 8-9-8 0-8-9ZM19 2v6m-3-3h6"/></svg>
+            Con Gemini</label>
+        </div>
+        <button class="enviar" id="enviar" type="submit">
+          <span id="accion">Consultar</span>
+          <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+        </button>
+      </div>
+      <small id="aviso" hidden>Se enviarán a Gemini tu pregunta y los fragmentos recuperados.</small>
+    </form>
+    <div class="ejemplos">
+      <span>Prueba con</span>
+      <button class="borde" data-pregunta="¿Qué unidad declarada corresponde al cemento gris a la salida de planta?">
+        <svg viewBox="0 0 24 24"><path d="m3 9 11-5 7 4v8l-11 5-7-4Zm0 0 7 4 11-5m-11 5v8M9 6l7 4"/></svg>
+        Cemento gris</button>
+      <button class="borde" data-pregunta="¿Qué unidad declarada se usa para el servicio de mantención en minería?">
+        <svg viewBox="0 0 24 24"><path d="M3 16h18v3H3zM5 16v-3a7 7 0 0 1 5-7m4 0a7 7 0 0 1 5 7v3m-9-5V4h4v7"/></svg>
+        Mantención minera</button>
+      <button class="borde" data-pregunta="¿Qué es una unidad funcional?">
+        <svg viewBox="0 0 24 24"><path d="M3 6q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1ZM12 7v13"/></svg>
+        Unidad funcional</button>
+    </div>
+    <p id="estado" role="status"></p>
+    <section id="resultado" hidden aria-label="Resultados">
+      <h2 id="titulo"></h2>
+      <p id="respuesta"></p>
+      <div id="citas"></div>
+    </section>
+  </main>
+  <dialog aria-labelledby="titulo-catalogo">
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <h2 id="titulo-catalogo">Documentos disponibles</h2>
+    <p id="cobertura"></p>
+    <ul id="lista"></ul>
+  </dialog>
+  <div class="paisaje" aria-hidden="true"></div>
+</body>
+</html>

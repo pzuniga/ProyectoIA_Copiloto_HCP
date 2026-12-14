@@ -1,12 +1,14 @@
+name: copiloto-hcp-dev
 services:
   api:
     build: .
     env_file: .env
     ports:
-      - "127.0.0.1:8001:8000"
+      - "127.0.0.1:8002:8000"
     volumes:
-      - indice_hcp:/app/chroma_db
-      - ./logs:/app/logs
+      - ./datos/pdf:/app/datos/pdf:ro
+      - indice_hcp:/app/datos/indice
+      - ./logs/desarrollo:/app/logs
     # Espera a que finalice la indexación y la API responda.
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/salud', timeout=3).close()"]

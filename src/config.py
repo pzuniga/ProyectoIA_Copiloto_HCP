@@ -13,6 +13,10 @@ class ConfiguracionError(RuntimeError):
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 load_dotenv(RAIZ_PROYECTO / ".env")
 
+# El corpus de desarrollo se mantiene separado de las fichas de Gate 3.
+CARPETA_PDF = RAIZ_PROYECTO / "datos/pdf"
+INDICE_PDF = RAIZ_PROYECTO / "datos/indice/corpus.sqlite"
+
 CARPETA_CORPUS = RAIZ_PROYECTO / os.getenv("CARPETA_CORPUS", "docs/corpus")
 CARPETA_VECTORSTORE = RAIZ_PROYECTO / os.getenv("CARPETA_VECTORSTORE", "chroma_db")
 CARPETA_LOGS = RAIZ_PROYECTO / os.getenv("CARPETA_LOGS", "logs")

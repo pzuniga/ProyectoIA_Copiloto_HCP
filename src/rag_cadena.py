@@ -7,6 +7,7 @@ from html import escape  # Mantiene el texto del usuario dentro de sus delimitad
 from time import perf_counter  # Mide la duración completa de la consulta.
 
 from src import config  # Define los parámetros predeterminados.
+from src.indice_pdf import buscar_pdf  # Recupera texto y páginas del índice local.
 from src.llm import obtener_modelo_chat  # Crea el cliente de generación cuando se necesita.
 from src.metricas import guardar_jsonl, medir, resumir_uso  # Registra duración, tokens y costo.
 from src.prevencion_prompt_inyection import (
@@ -18,7 +19,6 @@ from src.prompts import PROMPT_RAG, SIN_INFORMACION, VERSION_PROMPT_RAG  # Plant
 from src.rag_indexer import (
     VectorStoreVacio,  # Permite indicar cómo preparar la base.
     buscar_similares,  # Recupera fichas técnicas mediante LangChain.
-    cargar_vectorstore,  # Abre la colección de Gemini.
 )
 from src.utilidades import (
     citas_utilizadas,  # Verifica la numeración devuelta.
@@ -35,7 +35,8 @@ class ServicioRAG:
         self.vector_store = vector_store
         self.modelo = modelo
 
-    def consultar(self, pregunta: str, k: int | None = None, antecedente: str = "") -> dict:
+    def consultar(self, pregunta: str, k: int | None = None, antecedente: str = "",
+                  solo_fuentes: bool = False) -> dict:
         """Responde con fuentes verificables y deja un registro por intento."""
         inicio = perf_counter()
         k = config.K_POR_DEFECTO if k is None else k
@@ -55,22 +56,28 @@ class ServicioRAG:
                     raise ValueError("k debe ser un entero entre 1 y 8.")
 
             with medir(tiempos, "busqueda"):
-                if self.vector_store is None:
-                    self.vector_store = cargar_vectorstore()
                 consulta = f"{antecedente} {pregunta}".strip()
-                documentos = buscar_similares(self.vector_store, consulta, k)
+                if self.vector_store is None:
+                    documentos = buscar_pdf(consulta, k)
+                else:
+                    documentos = buscar_similares(self.vector_store, consulta, k)
 
             with medir(tiempos, "armado_prompt"):
                 seguros = filtrar_documentos(documentos)
                 metricas["chunks_descartados"] = len(documentos) - len(seguros)
                 contexto, referencias = formatear_contexto(seguros)
-                mensajes = PROMPT_RAG.invoke({
-                    "contexto": contexto, "pregunta": escape(pregunta),
-                    "antecedente": escape(antecedente),
-                })
+                if seguros and not solo_fuentes:
+                    mensajes = PROMPT_RAG.invoke({
+                        "contexto": contexto, "pregunta": escape(pregunta),
+                        "antecedente": escape(antecedente),
+                    })
 
             respuesta, citas = SIN_INFORMACION, []
-            if seguros:
+            if solo_fuentes:
+                citas = referencias
+                respuesta = ("Revisa los fragmentos recuperados." if citas else
+                             "No encontré coincidencias. Prueba con otras palabras.")
+            elif seguros:
                 with medir(tiempos, "generacion"):
                     modelo = self.modelo if self.modelo is not None else obtener_modelo_chat()
                     metricas["tokens"], metricas["costo_estimado_usd"] = None, None
@@ -85,6 +92,8 @@ class ServicioRAG:
                         respuesta = texto
 
             estado = "respondida" if citas else "aclaracion"
+            if solo_fuentes:
+                estado = "busqueda_local"
             return {
                 "respuesta": respuesta, "fuentes": [c["fuente"] for c in citas],
                 "citas": citas, "metricas": metricas,
@@ -99,17 +108,18 @@ class ServicioRAG:
 
 @lru_cache(maxsize=1)
 def obtener_servicio_rag() -> ServicioRAG:
-    """Reutiliza el índice durante el proceso sin compartir el historial de usuarios."""
+    """Reutiliza el servicio durante el proceso sin compartir el historial de usuarios."""
     return ServicioRAG()
 
 
 def main() -> None:
     """Ejecuta una pregunta o una sesión temporal desde la consola."""
-    parser = argparse.ArgumentParser(description="Consulta las fichas de HuellaChile")
+    parser = argparse.ArgumentParser(description="Consulta los PDF del catálogo HCP")
     entrada = parser.add_mutually_exclusive_group(required=True)
     entrada.add_argument("pregunta", nargs="?", help="Pregunta entre comillas")
     entrada.add_argument("--conversar", action="store_true", help="Conserva la pregunta anterior")
     parser.add_argument("--k", type=int, default=config.K_POR_DEFECTO)
+    parser.add_argument("--solo-fuentes", action="store_true", help="Busca sin llamar a Gemini")
     args = parser.parse_args()
     servicio = obtener_servicio_rag()
     anterior = ""
@@ -118,7 +128,7 @@ def main() -> None:
         if args.conversar and not pregunta:
             break
         try:
-            resultado = servicio.consultar(pregunta, args.k, anterior)
+            resultado = servicio.consultar(pregunta, args.k, anterior, args.solo_fuentes)
             print(json.dumps(resultado, ensure_ascii=False, indent=2))
             anterior = pregunta
         except (IntentoDeInyeccionError, VectorStoreVacio, config.ConfiguracionError) as error:

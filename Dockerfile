@@ -13,9 +13,9 @@ RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip ch
 COPY src/*.py ./src/
 COPY api/*.py ./api/
 COPY docs/catalogo_corpus.json ./docs/
-COPY docs/corpus/*.txt ./docs/corpus/
+COPY api/web/ ./api/web/
 
 EXPOSE 8000
 
-# Actualiza las fichas nuevas o modificadas antes de abrir la API.
-CMD ["sh", "-c", "python -m src.rag_indexer && exec python -m uvicorn api.main:app --host 0.0.0.0 --port 8000"]
+# Indexa los PDF montados en modo de solo lectura antes de abrir la API.
+CMD ["sh", "-c", "python -m src.indice_pdf && exec python -m uvicorn api.main:app --host 0.0.0.0 --port 8000"]

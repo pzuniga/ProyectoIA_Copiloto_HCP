@@ -14,3 +14,6 @@ python-dotenv==1.2.4             # Lectura de la configuración local desde .env
 # Pruebas locales
 pytest==9.2.0                    # Ejecución de pruebas automatizadas.
 httpx==0.29.0                    # Solicitudes HTTP en las pruebas de la API.
+
+# Extracción local del texto de los PDF.
+pypdfium2==5.14.0

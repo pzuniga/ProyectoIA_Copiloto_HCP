@@ -16,6 +16,9 @@ class Consulta(BaseModel):
         description="Pregunta sobre la huella de carbono de un producto o servicio.",
         examples=["¿Qué unidad declarada corresponde al cemento gris a la salida de planta?"],
     )
+    solo_fuentes: bool = Field(
+        default=False, strict=True, description="Recupera fragmentos sin enviar datos a Gemini.",
+    )
     k: int | None = Field(
         default=None, ge=1, le=8, strict=True,
         description="Máximo de fragmentos recuperados. Si se omite, se usa la configuración del servicio.",

@@ -32,7 +32,7 @@ async def entrada_invalida(request, exc: RequestValidationError):
     campos = []
     for fallo in exc.errors():
         nombre = fallo["loc"][-1] if fallo["loc"] else None
-        if nombre not in ("pregunta", "k", "antecedente"):
+        if nombre not in ("pregunta", "k", "antecedente", "solo_fuentes"):
             nombre = "cuerpo"
         if nombre not in campos:
             campos.append(nombre)
@@ -47,7 +47,7 @@ async def consulta_bloqueada(request, exc):
 async def servicio_no_disponible(request, exc):
     """Distingue fallos de configuración, de indexación y del proveedor externo."""
     if isinstance(exc, VectorStoreVacio):
-        return error(503, "indice_no_disponible", "Prepara el índice con python -m src.rag_indexer.")
+        return error(503, "indice_no_disponible", "Prepara el índice con python -m src.indice_pdf.")
     if isinstance(exc, ConfiguracionError):
         return error(503, "configuracion_incompleta", "Revisa la configuración local de Gemini.")
     return error(503, "gemini_no_disponible", "No se pudo completar la consulta a Gemini.")

@@ -1,0 +1,75 @@
+"""Verifica el índice, la interfaz y las consultas sin usar PDF privados ni servicios externos."""
+
+import json  # Crea un catálogo mínimo para cada prueba.
+from unittest.mock import Mock  # Simula el modelo y comprueba qué recibe.
+
+import pytest  # Aísla los datos del proyecto y verifica fallos previstos.
+from fastapi.testclient import TestClient  # Consulta las rutas en memoria.
+from langchain_core.messages import AIMessage  # Representa la respuesta de prueba.
+
+from api.main import app  # Sirve los archivos web y la API.
+from src import config, indice_pdf  # Configura el directorio temporal y construye el índice.
+from src.rag_cadena import ServicioRAG, obtener_servicio_rag  # Sustituye solo la generación.
+
+
+@pytest.fixture
+def entorno(tmp_path, monkeypatch):
+    """Prepara una fuente ficticia con una página de texto y otra sin texto."""
+    monkeypatch.setattr(config, "CARPETA_PDF", tmp_path)
+    monkeypatch.setattr(config, "INDICE_PDF", tmp_path / "prueba.sqlite")
+    monkeypatch.setattr(config, "CARPETA_LOGS", tmp_path)
+    monkeypatch.setattr(indice_pdf, "CATALOGO", tmp_path / "catalogo.json")
+    ficha = {"id": "PR", "archivo": "guia(1).pdf", "corto": "Guía de prueba", "paginas": 2}
+    indice_pdf.CATALOGO.write_text(json.dumps({"fuentes": [ficha]}), encoding="utf-8")
+    (tmp_path / "guia.pdf").touch()
+    paginas = [(1, ""), (2, "La mantención se mide por hora de servicio.")]
+    monkeypatch.setattr(indice_pdf, "leer_paginas", Mock(return_value=paginas))
+    servicio = ServicioRAG(modelo=Mock())
+    monkeypatch.setitem(app.dependency_overrides, obtener_servicio_rag, lambda: servicio)
+    return servicio
+
+
+def test_reindexar_y_conservar_ultimo_indice(entorno, tmp_path):
+    """Evita duplicados y protege el índice anterior si falta una fuente."""
+    anterior = indice_pdf.indexar_pdf()
+    assert indice_pdf.indexar_pdf() == anterior
+    assert anterior[0]["con_texto"] == anterior[0]["fragmentos"] == 1
+    (tmp_path / "guia.pdf").rename(tmp_path / "otro.pdf")
+    with pytest.raises(ValueError, match="guia"):
+        indice_pdf.indexar_pdf()
+    resultado, = indice_pdf.buscar_pdf("mantencion", 4)
+    assert resultado.metadata["paginas"] == "2"
+    assert resultado.metadata["fuente"] == "guia.pdf"
+
+
+def test_interfaz_e_indice_faltante(entorno):
+    """Entrega los recursos web y distingue un índice pendiente de una búsqueda vacía."""
+    with TestClient(app) as cliente:
+        assert "Buscar en PDF" in cliente.get("/").text
+        for archivo in ("estilo.css", "consulta.js", "andes.svg"):
+            assert cliente.get("/web/" + archivo).status_code == 200
+        assert cliente.get("/corpus").status_code == 503
+        assert cliente.get("/datos/pdf/guia.pdf").status_code == 404
+        consulta = {"pregunta": "mantención", "solo_fuentes": True}
+        assert cliente.post("/consultar", json=consulta).status_code == 503
+        indice_pdf.indexar_pdf()
+        assert cliente.get("/corpus").json()[0]["paginas"] == 2
+        datos = cliente.post("/consultar", json=consulta).json()
+        assert datos["citas"][0]["paginas"] == "2"
+        assert datos["metricas"]["tokens"]["total"] == 0
+        consulta["pregunta"] = "zzzinexistente"
+        assert cliente.post("/consultar", json=consulta).json()["citas"] == []
+        consulta["solo_fuentes"] = "false"
+        assert cliente.post("/consultar", json=consulta).status_code == 422
+        entorno.modelo.invoke.assert_not_called()
+
+
+def test_generacion_con_pagina(entorno):
+    """Verifica que el modelo recibe la página y que la respuesta permite contrastarla."""
+    indice_pdf.indexar_pdf()
+    entorno.modelo.invoke.return_value = AIMessage(content="Una hora de servicio [1].")
+    with TestClient(app) as cliente:
+        respuesta = cliente.post("/consultar", json={"pregunta": "¿Cómo se mide la mantención?"})
+    assert respuesta.json()["citas"][0]["fuente"] == "guia.pdf"
+    mensajes = entorno.modelo.invoke.call_args.args[0].to_messages()
+    assert "guia.pdf | pág. 2" in mensajes[1].content

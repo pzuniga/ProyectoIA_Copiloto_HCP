@@ -5,12 +5,15 @@ from html import escape  # Evita que los datos cierren los delimitadores del con
 
 
 def formatear_contexto(documentos: list) -> tuple[str, list[dict]]:
-    """Numera las fichas y conserva el texto, la fuente y las páginas para su revisión."""
+    """Numera los fragmentos y conserva el texto, la fuente y las páginas para su revisión."""
     bloques, citas = [], []
     for numero, doc in enumerate(documentos, 1):
         meta = doc.metadata
         texto = doc.page_content.strip()
-        bloques.append(f"[{numero}] {escape(meta['fuente'])}\n{escape(texto)}")
+        fuente = meta["fuente"]
+        if fuente.lower().endswith(".pdf"):
+            fuente = f"{meta['seccion']} | {fuente} | pág. {meta['paginas']}"
+        bloques.append(f"[{numero}] {escape(fuente)}\n{escape(texto)}")
         citas.append({
             "numero": numero, "fuente": meta["fuente"], "paginas": meta.get("paginas", ""),
             "seccion": meta.get("seccion", ""), "fragmento": texto,

@@ -1,0 +1,122 @@
+"""Construye y consulta el índice local de los PDF del catálogo HCP."""
+
+import json  # Lee el inventario de fuentes.
+import re  # Reconoce nombres de descargas y palabras de la consulta.
+import sqlite3  # Busca por relevancia mediante FTS5 y BM25.
+import unicodedata  # Normaliza ligaduras y caracteres equivalentes.
+from contextlib import closing  # Cierra archivos y conexiones incluso ante un error.
+from pathlib import Path  # Resuelve las rutas de documentos.
+
+import pypdfium2 as pdfium  # Extrae el texto nativo de cada página.
+from langchain_core.documents import Document  # Conserva el fragmento junto a su referencia.
+from langchain_text_splitters import RecursiveCharacterTextSplitter  # Divide sin cruzar páginas.
+
+from src import config  # Ubica los archivos locales y el índice.
+from src.rag_indexer import VectorStoreVacio  # Comunica un índice ausente a la API.
+
+CATALOGO = config.RAIZ_PROYECTO / "docs/catalogo_corpus.json"
+COMUNES = set(
+    "que qué del las los para por con una uno cuál cual cuáles cuales como cómo corresponde "
+    "sobre según segun son hay usa usar debo debe sería puedo necesito dónde donde entre sus "
+    "esta este estos estas desde hasta cuando".split()
+)
+
+
+def nombre_base(nombre: str) -> str:
+    """Admite el sufijo numérico que añade el navegador al repetir una descarga."""
+    return re.sub(r"\s*\(\d+\)(?=\.pdf$)", "", nombre.casefold())
+
+
+def leer_paginas(archivo: Path, esperadas: int):
+    """Comprueba la extensión del documento y conserva la numeración física del PDF."""
+    with closing(pdfium.PdfDocument(archivo)) as pdf:
+        if len(pdf) != esperadas:
+            raise ValueError(f"{archivo.name} tiene {len(pdf)} páginas, se esperaban {esperadas}.")
+        for numero, pagina in enumerate(pdf, 1):
+            with closing(pagina), closing(pagina.get_textpage()) as texto:
+                valor = unicodedata.normalize("NFKC", texto.get_text_bounded())
+                yield numero, " ".join(valor.replace("\xad", "").replace("\x00", "").split())
+
+
+def indexar_pdf() -> list[dict]:
+    """Reemplaza el índice en una sola transacción si se procesan todas las fuentes."""
+    fuentes = json.loads(CATALOGO.read_text(encoding="utf-8"))["fuentes"]
+    archivos = list(config.CARPETA_PDF.glob("*.pdf"))
+    divisor = RecursiveCharacterTextSplitter(chunk_size=1700, chunk_overlap=220)
+    config.INDICE_PDF.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(config.INDICE_PDF)) as db, db:
+        db.execute("BEGIN")
+        db.execute("DROP TABLE IF EXISTS fragmentos")
+        db.execute("DROP TABLE IF EXISTS fuentes")
+        db.execute("""CREATE TABLE fuentes (
+            id TEXT PRIMARY KEY, titulo TEXT, archivo TEXT, paginas INTEGER,
+            con_texto INTEGER, fragmentos INTEGER)""")
+        db.execute("""CREATE VIRTUAL TABLE fragmentos USING fts5(
+            texto, fuente UNINDEXED, pagina UNINDEXED, tokenize='unicode61 remove_diacritics 2')""")
+        for ficha in fuentes:
+            nombre = nombre_base(ficha["archivo"])
+            candidatos = [a for a in archivos if nombre_base(a.name) == nombre]
+            if len(candidatos) != 1:
+                raise ValueError(f"Se requiere una copia de {ficha['archivo']} en datos/pdf.")
+            archivo = candidatos[0]
+            paginas = cantidad = 0
+            for numero, texto in leer_paginas(archivo, ficha["paginas"]):
+                if not texto:
+                    continue
+                partes = divisor.split_text(texto)
+                db.executemany("INSERT INTO fragmentos VALUES (?, ?, ?)",
+                               [(parte, ficha["id"], numero) for parte in partes])
+                paginas += 1
+                cantidad += len(partes)
+            if not cantidad:
+                raise ValueError(f"No se pudo extraer texto de {archivo.name}.")
+            db.execute("INSERT INTO fuentes VALUES (?, ?, ?, ?, ?, ?)",
+                       (ficha["id"], ficha["corto"], archivo.name, ficha["paginas"], paginas, cantidad))
+    return inventario()
+
+
+def abrir_indice() -> sqlite3.Connection:
+    """Abre una conexión de solo lectura por consulta."""
+    db = None
+    try:
+        db = sqlite3.connect(config.INDICE_PDF.as_uri() + "?mode=ro", uri=True)
+        db.row_factory = sqlite3.Row
+        db.execute("SELECT id FROM fuentes LIMIT 1")
+        return db
+    except sqlite3.Error as error:
+        if db is not None:
+            db.close()
+        raise VectorStoreVacio("Prepara el índice con python -m src.indice_pdf.") from error
+
+
+def inventario() -> list[dict]:
+    """Resume los PDF procesados sin exponer las rutas del equipo."""
+    with closing(abrir_indice()) as db:
+        return [dict(fila) for fila in db.execute("SELECT * FROM fuentes ORDER BY id")]
+
+
+def buscar_pdf(pregunta: str, k: int) -> list[Document]:
+    """Busca palabras completas, ignora tildes y devuelve fragmentos con su página."""
+    palabras = re.findall(r"[^\W_]+", pregunta.casefold())
+    terminos = dict.fromkeys(p for p in palabras if len(p) >= 3 and p not in COMUNES)
+    if not terminos:
+        return []
+    expresion = " OR ".join(f'"{p}"' for p in terminos)
+    with closing(abrir_indice()) as db:
+        filas = db.execute("""
+            SELECT texto, archivo, titulo, pagina FROM fragmentos
+            JOIN fuentes ON fuentes.id = fragmentos.fuente
+            WHERE texto MATCH ? ORDER BY rank, fragmentos.rowid LIMIT ?
+        """, (expresion, k))
+        return [Document(page_content=f["texto"], metadata={
+            "fuente": f["archivo"], "paginas": str(f["pagina"]), "seccion": f["titulo"],
+        }) for f in filas]
+
+
+if __name__ == "__main__":
+    try:
+        for fuente in indexar_pdf():
+            print(f"{fuente['id']} | {fuente['con_texto']}/{fuente['paginas']} páginas con texto "
+                  f"| {fuente['fragmentos']} fragmentos")
+    except (ValueError, pdfium.PdfiumError, sqlite3.Error) as fallo:
+        raise SystemExit(str(fallo)) from fallo

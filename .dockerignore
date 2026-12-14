@@ -4,4 +4,4 @@
 !src/*.py
 !api/*.py
 !docs/catalogo_corpus.json
-!docs/corpus/*.txt
+!api/web/*

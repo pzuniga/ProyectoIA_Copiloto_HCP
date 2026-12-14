@@ -23,3 +23,6 @@ logs/
 *.log
 Docs/Normas_manuales_guias/
 docs/Normas_manuales_guias/
+datos/
+*.pdf
+*.sqlite*
