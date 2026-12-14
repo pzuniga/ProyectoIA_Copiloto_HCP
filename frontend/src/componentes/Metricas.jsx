@@ -1,0 +1,45 @@
+import { duracion, numero } from '../utilidades/respuesta.js'
+
+// El detalle de generación está incluido en el tiempo total.
+function Metricas({ datos, local }) {
+  if (!datos) return null
+  const tiempos = datos.tiempo_ms ?? {}
+  const buscadores = { sqlite: 'SQLite', chroma: 'Chroma' }
+  const filas = [
+    ['Buscador', buscadores[datos.buscador] ?? datos.buscador ?? 'Sin datos'],
+    ['Fragmentos solicitados (k)', numero(datos.k)],
+    ['Fragmentos descartados', numero(datos.chunks_descartados)],
+    ['Tiempo total', duracion(datos.tiempo_total_ms)],
+    ['Búsqueda', duracion(tiempos.busqueda)],
+  ]
+
+  if (!local) {
+    filas.push(
+      ['Versión del prompt', datos.version_prompt ?? 'Sin datos'],
+      ['Preparación del prompt', duracion(tiempos.armado_prompt)],
+      ['Generación', duracion(tiempos.generacion)],
+      ['Tokens de entrada', numero(datos.tokens?.entrada)],
+      ['Tokens de salida', numero(datos.tokens?.salida)],
+      ['Tokens totales', numero(datos.tokens?.total)],
+      ['Costo estimado del chat', numero(datos.costo_estimado_usd, 'USD')],
+    )
+  }
+
+  return (
+    <details className="metricas">
+      <summary>Detalles de la consulta</summary>
+      <dl>
+        {filas.map(([nombre, valor]) => (
+          <div key={nombre}><dt>{nombre}</dt><dd>{valor}</dd></div>
+        ))}
+      </dl>
+      {!local && datos.detalle_generacion_ms && (
+        <small>La generación incluye {duracion(datos.detalle_generacion_ms.cliente)} para obtener el cliente
+          y {duracion(datos.detalle_generacion_ms.invocacion)} de invocación al modelo.</small>
+      )}
+      <small>{local ? 'Búsqueda local sin llamadas a Gemini.' : 'La estimación del chat excluye los embeddings.'}</small>
+    </details>
+  )
+}
+
+export default Metricas

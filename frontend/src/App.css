@@ -30,7 +30,17 @@ label:has(:checked) { background: white; box-shadow: 0 1px 5px #09291b1c; color:
 .espera { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px }
 [role="alert"] { color: #8c3218; margin-bottom: 16px }
 .resultado { background: white; border: 1px solid #d4e3d9; border-radius: 20px; margin-top: 18px; padding: 20px; text-align: left; overflow-wrap: anywhere }
-.resultado h2 { font-size: 20px; margin: 0 0 12px }
+.barra-resultado { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px }
+.resultado h2 { font-size: 20px; margin: 0 }
+.texto-respuesta { line-height: 1.7 }
+.referencia, .numero-cita { color: #006751; font-weight: 700 }
+.referencia { display: inline; background: #e2eee5; border-radius: 5px; padding: 2px 5px; margin-inline: 2px }
+.referencia:hover { text-decoration: underline }
+.resultado details { scroll-margin: 20px }
+.metricas summary { font-size: 14px }
+.metricas dl { margin: 0 0 12px; font-size: 14px }
+.metricas dl div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px 0 }
+.metricas dd { text-align: right; margin: 0; font-variant-numeric: tabular-nums; font-weight: 600 }
 .resultado p { white-space: pre-line }
 .resultado small { display: block; margin-bottom: 14px }
 #aviso { color: #745522; margin-top: 14px }

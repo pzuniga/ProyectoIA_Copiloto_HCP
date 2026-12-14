@@ -1,4 +1,4 @@
-# React y Vite | Etapa 14.2.3
+# React y Vite | Etapa 14.2.4
 
 React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. Solo «Con Gemini» envía la pregunta y los pasajes seleccionados al proveedor y puede generar costos. Las credenciales permanecen en FastAPI.
 
@@ -28,9 +28,13 @@ Abre [React](http://127.0.0.1:5173/). Abre «Detalles de conexión». El modelo 
 2. Abre «Preguntas de ejemplo», elige «Cemento gris» y pulsa Enter o «Consultar». Mayús + Enter permite escribir otra línea. Se envía `POST /consultar` con `solo_fuentes: true` y `k: 3`. Con el índice de referencia, la primera cita corresponde a la página 19 de construcción.
 3. Despliega una fuente para leer su fragmento. Al editar la pregunta o cambiar de modo se elimina el resultado anterior.
 4. «Con Gemini» usa `solo_fuentes: false`. Comprueba primero el modelo y el buscador en «Detalles de conexión». «Dejar de esperar» interrumpe la espera en el navegador. Una solicitud recibida por el servidor podría continuar y generar costos.
-5. Para verificar el cliente sin consumir tokens, ejecuta `node --test` desde `frontend`. Las pruebas sustituyen `fetch` y verifican ambos modos, catálogo y errores.
+5. En una respuesta con citas, pulsa el número entre corchetes para abrir el fragmento. «Copiar» incluye la respuesta, el archivo y la página de cada referencia. Si falta evidencia o falló la verificación, revisa el aviso antes de continuar.
+6. Abre «Detalles de la consulta» para revisar el buscador y los tiempos. En modo Gemini también aparecen la versión del prompt, los tokens y el costo estimado del chat. «Sin datos» indica que falta una medición.
+7. Para verificar el cliente sin consumir tokens, ejecuta `node --test` desde `frontend`. Las pruebas sustituyen `fetch` y verifican ambos modos, catálogo y errores. También comprueban el formato de las respuestas, las citas y las métricas.
 
-`Asistente.jsx` usa `useState` para la pregunta y el modo, y `useRef` para el foco y el acordeón. `Documentos.jsx` recorre las fuentes con `.map()`. Los tres acordeones comparten el atributo HTML `name` para que solo quede uno abierto.
+`Asistente.jsx` usa `useState` para la pregunta y el modo, y `useRef` para el foco y el acordeón. `Documentos.jsx` recorre las fuentes con `.map()`. Los tres acordeones iniciales comparten el atributo HTML `name` para que solo quede uno abierto.
+
+La etapa 14.2.4 usa dos componentes. React pasa el resultado a `Respuesta.jsx` mediante propiedades. Este componente muestra los pasajes con `<details>` y entrega las mediciones a `Metricas.jsx`. La API conserva la responsabilidad de verificar las citas.
 
 ## Qué demostrar
 

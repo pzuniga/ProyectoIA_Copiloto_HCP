@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import Respuesta from './Respuesta.jsx'
 import { consultarAsistente } from '../api/cliente.js'
 
 // Estos ejemplos solo completan el campo. El usuario puede editar la pregunta.
@@ -124,19 +125,7 @@ function Asistente() {
         </div>
       )}
       {error && <p role="alert">{error}</p>}
-      {resultado && (
-        <section className="resultado" aria-label="Resultados" aria-live="polite">
-          <h2>{modo === 'local' ? 'Resultados en PDF' : 'Respuesta'}</h2>
-          {(modo === 'ia' || !resultado.citas.length) && <p>{resultado.respuesta}</p>}
-          {resultado.citas.map((cita) => (
-            <details key={cita.numero}>
-              <summary>[{cita.numero}] {cita.seccion || cita.fuente} · pág. {cita.paginas}</summary>
-              <p>{cita.fragmento}</p>
-              <small>{cita.fuente}</small>
-            </details>
-          ))}
-        </section>
-      )}
+      {resultado && <Respuesta resultado={resultado} local={modo === 'local'} />}
       <details id="sugerencias" name="ayuda" ref={ejemplos}>
         <summary>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z" /></svg>
