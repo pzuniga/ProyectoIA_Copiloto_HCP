@@ -2,7 +2,7 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
-**Etapa 6 en validación.** Se preparó el despliegue con Docker Compose. Queda comprobar la construcción, la consulta desde el contenedor y la persistencia del volumen con el motor de Docker. Consulta la [validación de Docker](docs/validacion_etapa_6.md).
+**Etapa 6 cerrada (R11).** Docker Compose construyó la imagen y creó el volumen de Chroma. Al recrear el contenedor, el indexador reutilizó las 41 fichas y la API volvió a responder. Desde Swagger en el puerto 8001 se verificaron la consulta de cemento con Gemini, el bloqueo de instrucciones y los dos registros locales. Consulta la [validación de Docker](docs/validacion_etapa_6.md).
 
 **Etapa 5 cerrada.** En la [evaluación del RAG](docs/validacion_etapa_5.md) se verificaron dos casos de control. La ficha esperada apareció entre los cuatro primeros resultados en ambos casos. Las dos respuestas reales de Gemini citaron el pasaje correspondiente. Pasaron las 37 pruebas automatizadas.
 
@@ -203,7 +203,7 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Validar la construcción, la consulta y la persistencia del índice con Docker Compose.
-2. Completar la documentación, los diagramas y el video de hasta cinco minutos.
+1. Completar la documentación y los diagramas de arquitectura y flujo de consulta.
+2. Grabar el video de hasta cinco minutos, enlazarlo en el README y revisar las evidencias de R1 a R13.
 
 El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.
