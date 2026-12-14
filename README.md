@@ -2,6 +2,8 @@
 
 El proyecto orienta a empresas chilenas en la preparación de estudios de huella de carbono de productos y servicios. Los casos elegidos son cemento gris y mantención de equipos mineros.
 
+**Etapa 5 cerrada.** En la [evaluación del RAG](docs/validacion_etapa_5.md) se verificaron dos casos de control. La ficha esperada apareció entre los cuatro primeros resultados en ambos casos. Las dos respuestas reales de Gemini citaron el pasaje correspondiente. Pasaron las 37 pruebas automatizadas.
+
 **Etapa 4 cerrada.** Las consultas de cemento gris y mantención minera devolvieron HTTP 200 desde Swagger con Gemini. Las dos respuestas citaron la ficha esperada y sus métricas coincidieron con el registro local. Pasaron las 37 pruebas automatizadas, incluidas 16 de la API. La [matriz de la API](docs/validacion_etapa_4.md) detalla los resultados y los tiempos.
 
 **Etapa 3 cerrada con observaciones.** Se comprobaron siete consultas reales con Gemini y un bloqueo preventivo. Las 21 pruebas automatizadas pasaron. La [matriz de validación](docs/validacion_etapa_3.md) documenta dos resultados parciales en la orientación de un estudio y el seguimiento de una conversación de tres turnos.
@@ -171,8 +173,7 @@ Para cada etapa, ejecuta las pruebas, revisa los cambios con `git diff`, selecci
 
 ## Próximas etapas
 
-1. Revisar la matriz de evaluación del RAG.
-2. Preparar Docker Compose y verificar la persistencia del índice.
-3. Completar la documentación, los diagramas y el video de hasta cinco minutos.
+1. Preparar Docker Compose y verificar la persistencia del índice.
+2. Completar la documentación, los diagramas y el video de hasta cinco minutos.
 
 El cálculo de emisiones, Atlas GEI, la interfaz propia, los agentes y la memoria persistente quedan para después del Gate 3.

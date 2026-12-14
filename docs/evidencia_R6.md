@@ -35,7 +35,7 @@ python -m src.rag_indexer --buscar "¿Qué unidad declarada se usa para el servi
 
 La ficha esperada ocupó el primer lugar en las dos consultas. Para cemento también aparecieron una ficha de insumos mineros y otra de envases. En la generación de respuestas conviene priorizar la guía del sector consultado y citar únicamente los fragmentos que sustentan la respuesta.
 
-Los dos ejemplos comprueban la recuperación documental. Queda pendiente evaluar las respuestas del modelo de chat. En la ejecución de `pytest -v` se aprobaron las seis pruebas en 2,56 s. Esas pruebas usan datos locales y se ejecutan independientemente de las búsquedas con Gemini.
+Los dos ejemplos comprueban la recuperación documental. La [evaluación de la etapa 5](validacion_etapa_5.md) incluye la revisión de las respuestas del modelo de chat. En la ejecución de `pytest -v` de la etapa 2 se aprobaron las seis pruebas en 2,56 s. Esas pruebas usan datos locales y se ejecutan independientemente de las búsquedas con Gemini.
 
 ## Prueba local sin conexión
 

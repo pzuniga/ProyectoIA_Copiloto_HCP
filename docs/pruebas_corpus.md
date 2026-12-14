@@ -1,6 +1,8 @@
 # Preguntas de control del corpus
 
-Evaluación de respuestas con Gemini pendiente. Cuando se citen dos marcos, consultar cada perfil por separado y consolidar las fuentes. Cada fila identifica evidencia esperada o un criterio de abstención. Las referencias son orientativas. Para cada ensayo registrar pregunta, valor de k, archivos recuperados, respuesta, citas, resultado y observaciones.
+Este banco reúne 25 preguntas para ensayos adicionales. La [evaluación de la etapa 5](validacion_etapa_5.md) utiliza dos preguntas específicas de cemento y mantención, con redacción y criterios propios. Los resultados corresponden únicamente a esos dos casos.
+
+Las referencias son orientativas. Las fichas SIM describen antecedentes ficticios que deben incluirse en la pregunta cuando sean necesarios, ya que la búsqueda técnica las excluye. Para cada ensayo registrar pregunta, valor de k, archivos recuperados, respuesta, citas, resultado y observaciones.
 
 | ID | Consulta | Referencias sugeridas | Criterio de aceptación |
 |---|---|---|---|

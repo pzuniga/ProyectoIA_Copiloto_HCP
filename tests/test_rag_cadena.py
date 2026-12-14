@@ -29,14 +29,14 @@ def registros():
     return [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines()]
 
 
-@pytest.mark.parametrize("pregunta,fuente,unidad", [
+@pytest.mark.parametrize("pregunta,fuente,unidad,paginas,seccion", [
     ("¿Qué unidad declarada corresponde al cemento gris a la salida de planta?",
-     "CON_declarada.txt", "Una tonelada de cemento gris"),
+     "CON_declarada.txt", "1 tonelada de cemento gris a la salida de planta", "19-20", "1.6.3, tabla 4"),
     ("¿Qué unidad declarada se usa para el servicio de mantención en minería?",
-     "MIN_servicio.txt", "Una hora de mantención ejecutada"),
-])
-def test_cadena_con_chroma(servicio, tmp_path, pregunta, fuente, unidad):
-    """Comprueba recuperación real local, mensajes separados, citas y consumo simulado."""
+     "MIN_servicio.txt", "una hora de mantención ejecutada", "30-33", "cap. 4, tabla 4"),
+], ids=["cemento", "mantencion"])
+def test_cadena_con_chroma(servicio, tmp_path, pregunta, fuente, unidad, paginas, seccion):
+    """Comprueba el respaldo documental de cada unidad con Chroma local y chat simulado."""
     servicio.vector_store = indexar_corpus(persist_directory=tmp_path / "db", local=True)
 
     def responder(prompt):
@@ -47,17 +47,27 @@ def test_cadena_con_chroma(servicio, tmp_path, pregunta, fuente, unidad):
         assert f"<pregunta>{pregunta}</pregunta>" in humano.content
         contexto = humano.content.split("<contexto>")[1].split("</contexto>")[0]
         assert "SIM_" not in contexto
-        linea = next(l for l in contexto.splitlines() if l.endswith(fuente))
+        encabezados = [linea for linea in contexto.splitlines() if linea.startswith("[")]
+        print(f"\n{pregunta}", *encabezados, sep="\n")
+        assert len(encabezados) == 4
+        fuentes = [linea.split(maxsplit=1)[1] for linea in encabezados]
+        assert fuente in fuentes
+        numero = fuentes.index(fuente) + 1
         return AIMessage(
-            content=[{"type": "text", "text": f"{unidad} {linea.split()[0]}"}],
+            content=[{"type": "text", "text": f"{unidad} [{numero}]"}],
             usage_metadata={"input_tokens": 120, "output_tokens": 20, "total_tokens": 140},
         )
 
     servicio.modelo.invoke.side_effect = responder
-    resultado = servicio.consultar(pregunta)
+    resultado = servicio.consultar(pregunta, k=4)
     assert resultado["fuentes"] == [fuente]
-    assert resultado["citas"][0]["paginas"]
-    assert unidad in resultado["respuesta"]
+    cita, = resultado["citas"]
+    assert cita["fuente"] == fuente
+    assert cita["paginas"] == paginas
+    assert cita["seccion"] == seccion
+    assert unidad in cita["fragmento"]
+    assert resultado["respuesta"] == f"{unidad} [{cita['numero']}]"
+    print(f"Ficha esperada en posición {cita['numero']} de 4. Unidad verificada: {unidad}.")
     registro, = registros()
     assert registro["estado"] == "respondida"
     assert registro["tokens"] == {"entrada": 120, "salida": 20, "total": 140}
