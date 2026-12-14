@@ -6,9 +6,11 @@ from pydantic import (
     Field,  # Declara límites, descripciones y ejemplos para Swagger.
 )
 
+from src.memoria import Historial  # Comparte la estructura y el límite de intercambios.
+
 
 class Consulta(BaseModel):
-    """Recibe una pregunta y, si procede, el antecedente de la consulta anterior."""
+    """Recibe la pregunta, los parámetros de búsqueda y el contexto temporal opcional."""
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     pregunta: str = Field(
@@ -22,6 +24,10 @@ class Consulta(BaseModel):
     k: int | None = Field(
         default=None, ge=1, le=8, strict=True,
         description="Máximo de fragmentos recuperados. Si se omite, se usa la configuración del servicio.",
+    )
+    historial: Historial = Field(
+        default_factory=list,
+        description="Hasta cinco intercambios del mismo modo, en orden cronológico y sin documentos.",
     )
     antecedente: str = Field(
         default="", max_length=1000,
@@ -59,6 +65,8 @@ class Metricas(BaseModel):
     k: int
     chunks_descartados: int
     version_prompt: str
+    turnos_previos: int
+    tokens_historial_estimados: int
     buscador: str | None = None
     modelo_embeddings: str | None = None
 

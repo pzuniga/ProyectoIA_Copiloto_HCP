@@ -9,6 +9,7 @@ function Metricas({ datos, local }) {
     ['Buscador', buscadores[datos.buscador] ?? datos.buscador ?? 'Sin datos'],
     ['Fragmentos solicitados (k)', numero(datos.k)],
     ['Fragmentos descartados', numero(datos.chunks_descartados)],
+    ['Intercambios previos', numero(datos.turnos_previos)],
     ['Tiempo total', duracion(datos.tiempo_total_ms)],
     ['Búsqueda', duracion(tiempos.busqueda)],
   ]
@@ -19,6 +20,7 @@ function Metricas({ datos, local }) {
       ['Preparación del prompt', duracion(tiempos.armado_prompt)],
       ['Generación', duracion(tiempos.generacion)],
       ['Tokens de entrada', numero(datos.tokens?.entrada)],
+      ['Tokens adicionales por historial (aprox.)', numero(datos.tokens_historial_estimados)],
       ['Tokens de salida', numero(datos.tokens?.salida)],
       ['Tokens totales', numero(datos.tokens?.total)],
       ['Costo estimado del chat', numero(datos.costo_estimado_usd, 'USD')],
@@ -37,7 +39,7 @@ function Metricas({ datos, local }) {
         <small>La generación incluye {duracion(datos.detalle_generacion_ms.cliente)} para obtener el cliente
           y {duracion(datos.detalle_generacion_ms.invocacion)} de invocación al modelo.</small>
       )}
-      <small>{local ? 'Búsqueda local sin llamadas a Gemini.' : 'La estimación del chat excluye los embeddings.'}</small>
+      <small>{local ? 'Búsqueda local sin llamadas a Gemini.' : 'El historial está incluido en la entrada. Su aporte se estima con 4 caracteres por token. El costo excluye los embeddings.'}</small>
     </details>
   )
 }

@@ -1,14 +1,16 @@
-# Copiloto HCP | Gate 3 mejorado
+# Copiloto HCP | Memoria conversacional de nivel 2
 
 **Pablo Zúñiga N. · Accenture y Skillnest · Especialización en Inteligencia Artificial para Roles Emergentes**
 
+**Desarrollo posterior al Gate 3.** En `develop`, el Copiloto recuerda los cinco últimos intercambios por modo en cada pestaña. [Cómo usar y comprobar la memoria](docs/memoria_nivel_2.md). El [Gate 3 entregado en GitHub](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/gate3-final) conserva la versión `175e6ee`. El video y las evidencias académicas describen esa versión.
+
 [**Ver video v3 (4 min 45 s)**](docs/demo_gate3_mejorado_v3.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v3.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v3.zip)
 
-El Copiloto permite consultar ocho PDF y contrastar cada respuesta con la página citada. El [QR del video](docs/qr_repositorio.png) abre `main`, donde se publica la versión preparada en `develop`. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) sigue disponible en el historial.
+El Copiloto permite consultar ocho PDF y contrastar cada respuesta con la página citada. El [QR del video](docs/qr_repositorio.png) abre `main`, que conserva la entrega académica. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) sigue disponible en el historial.
 
 **Para evaluar el proyecto sin PDF ni clave**, sigue la [comprobación con las 41 fichas incluidas](#comprobar-el-proyecto-sin-pdf-ni-clave). Esta prueba usa Chroma y un modelo simulado.
 
-**Gate 3 · Revisión interna.** Los [13 requisitos](docs/revision_obligatorios.md) cuentan con evidencia. El [acta de comprobación](docs/verificacion_final_gate3.md) distingue la instalación limpia en Windows, las pruebas simuladas y el servicio observado en Docker Desktop. Las comprobaciones corresponden a la aplicación en esta rama. La evaluación del curso sigue a cargo del equipo docente.
+**Gate 3 · Revisión interna.** Los [13 requisitos](docs/revision_obligatorios.md) cuentan con evidencia. El [acta de comprobación](docs/verificacion_final_gate3.md) distingue la instalación limpia en Windows, las pruebas simuladas y el servicio observado en Docker Desktop. Las comprobaciones del acta corresponden al cierre de Gate 3. La evaluación del curso sigue a cargo del equipo docente.
 
 ## Demostración con Gemini 3.5 Flash-Lite
 
@@ -17,6 +19,12 @@ El video v3 usa capturas de la consulta de cemento gris, la tabla 4 de la págin
 Se conservan el [video v2](docs/demo_gate3_mejorado_v2.mp4), la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original (2 min 23 s)](docs/demo_copiloto_hcp.mp4). Las evidencias del despliegue original corresponden al commit `6942299`.
 
 Consulta el [informe de ensayos y comprobación de Docker](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
+
+## Conversación temporal
+
+En **Buscar en PDF**, consulta «¿Qué unidad declarada corresponde al cemento gris a la salida de planta?» y luego «¿Y qué límites debería considerar?». Abre **Consultas anteriores** para revisar las referencias de cada intercambio. **Nueva conversación** o recargar la página elimina los dos historiales de la pestaña. Los registros técnicos de preguntas permanecen en el equipo.
+
+En la consola usa `python -m src.rag_cadena --conversar --solo-fuentes` y escribe `/nueva` para cambiar de caso. Cada cliente mantiene su propia memoria. FastAPI sigue atendiendo cada petición de forma independiente.
 
 Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinco preguntas, adáptala a tu producto y pulsa **Consultar**. Las referencias abren el pasaje original. **Detalles de la consulta** muestra tiempos y, cuando se genera una respuesta, tokens y costo estimado.
 
@@ -27,7 +35,7 @@ Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinc
 
 ## Validaciones de desarrollo
 
-La última ejecución local aprobó 89 pruebas de Python y 10 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) corresponden a esta rama.
+La última ejecución local aprobó 107 pruebas de Python y 17 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) describen la entrega académica. La [ampliación de la cadena](docs/memoria_nivel_2.md) documenta el cambio posterior.
 
 En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [conservar el número de categoría](docs/continuidad_gate3.md). Chroma obtuvo 92,5 % en el ensayo previo. Estas cifras miden recuperación de páginas, no exactitud de las respuestas.
 
@@ -94,7 +102,7 @@ npm.cmd run dev
 El acordeón **Documentos disponibles** muestra la cobertura del índice. Elige un ejemplo o escribe una pregunta y pulsa **Consultar**. Usa Mayús + Enter para insertar un salto de línea.
 
 - **Buscar en PDF** es el modo inicial de la interfaz. Busca localmente y muestra los extractos, el nombre del archivo y la página física. Funciona sin clave.
-- **Con Gemini** envía al proveedor la pregunta, los fragmentos seleccionados y las instrucciones para redactar la respuesta con citas. Requiere conexión y `GEMINI_API_KEY` en `.env`. Puede generar costos. Úsalo solo con documentos que puedas compartir con el proveedor.
+- **Con Gemini** envía al proveedor la pregunta, hasta cinco intercambios previos de ese modo, los fragmentos seleccionados y las instrucciones para redactar la respuesta con citas. Requiere conexión y `GEMINI_API_KEY` en `.env`. Puede generar costos. Úsalo solo con documentos que puedas compartir con el proveedor.
 
 Los PDF, el índice en `datos/indice`, la clave y los registros de `logs/` quedan fuera de Git. El registro incluye la pregunta y las métricas. Evita introducir datos sensibles. El servicio está pensado para uso local.
 
@@ -114,7 +122,7 @@ Abre [Copiloto HCP](http://127.0.0.1:8002/). Docker compila React con Node 24 y 
 
 ## Búsqueda multilingüe opcional en desarrollo
 
-En **Con Gemini**, la opción `BUSQUEDA_PDF=chroma` permite enviar la pregunta en español al modelo de embeddings y buscar por similitud en los ocho documentos. El prompt pide redactar en español aunque la evidencia esté en inglés. Las citas conservan el pasaje original y su página. **Buscar en PDF** siempre usa SQLite en el equipo.
+En **Con Gemini**, la opción `BUSQUEDA_PDF=chroma` permite enviar la consulta de búsqueda (incluidas preguntas previas en los seguimientos) al modelo de embeddings y buscar por similitud en los ocho documentos. El prompt pide redactar en español aunque la evidencia esté en inglés. Las citas conservan el pasaje original y su página. **Buscar en PDF** siempre usa SQLite en el equipo.
 
 La configuración inicial sigue en `BUSQUEDA_PDF=sqlite`. La preparación con `--gemini` envía al proveedor el texto de los fragmentos pendientes de los ocho PDF y puede generar costos. Requiere permiso para compartir ese contenido. Los PDF y las bases permanecen en el equipo. Para probar sin enviar información, usa `--local` (vectores simulados, sin capacidad multilingüe).
 

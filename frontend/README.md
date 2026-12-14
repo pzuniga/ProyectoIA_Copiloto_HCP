@@ -1,6 +1,6 @@
-# React y Vite | Etapa 14.2.5
+# React y Vite | Conversación temporal
 
-React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. Solo «Con Gemini» envía la pregunta y los pasajes seleccionados al proveedor y puede generar costos. Las credenciales permanecen en FastAPI.
+React consulta la configuración y el catálogo del servicio activo. La búsqueda local es el modo inicial. «Con Gemini» comparte con el proveedor la pregunta, el historial reciente de ese modo y los pasajes seleccionados. Puede generar costos. La [memoria de nivel 2](../docs/memoria_nivel_2.md) se mantiene en la pestaña. Las credenciales permanecen en FastAPI.
 
 ## Cómo ejecutar en Windows
 
@@ -27,11 +27,12 @@ Abre [React](http://127.0.0.1:5173/). Abre «Detalles de conexión». El modelo 
 
 1. En «Documentos disponibles» revisa las páginas con texto que informa `GET /corpus`. Si falla, pulsa «Reintentar».
 2. Abre «Preguntas para empezar mi proyecto». Las cinco preguntas cubren el concepto, el objetivo, la cantidad de producto, las etapas y los datos. Elige «¿Qué cantidad de producto evalúo?» y comprueba que puedes editar el ejemplo de cemento gris. Para reproducir la prueba, conserva el texto original y pulsa Enter o «Consultar». Mayús + Enter permite escribir otra línea. Se envía `POST /consultar` con `solo_fuentes: true` y `k: 3`. Con el índice de referencia, la primera cita corresponde a la página 19 de construcción.
-3. Despliega una fuente para leer su fragmento. Al editar la pregunta o cambiar de modo se elimina el resultado anterior.
+3. Despliega una fuente para leer su fragmento. Escribe «¿Y su unidad?» y consulta. Abre «Consultas anteriores» para leer la primera pregunta y sus pasajes. Cambia de modo y comprueba que el contador comienza en cero. Vuelve a la búsqueda local y comprueba que conserva los dos intercambios.
 4. «Con Gemini» usa `solo_fuentes: false`. Comprueba primero el modelo y el buscador en «Detalles de conexión». «Dejar de esperar» interrumpe la espera en el navegador. Una solicitud recibida por el servidor podría continuar y generar costos.
 5. En una respuesta con citas, pulsa el número entre corchetes para abrir el fragmento. «Copiar» incluye la respuesta, el archivo y la página de cada referencia. Si falta evidencia o falló la verificación, revisa el aviso antes de continuar.
 6. Abre «Detalles de la consulta» para revisar el buscador y los tiempos. En modo Gemini también aparecen la versión del prompt, los tokens y el costo estimado del chat. «Sin datos» indica que falta una medición.
-7. Para verificar el cliente sin consumir tokens, ejecuta `node --test` desde `frontend`. Las pruebas sustituyen `fetch` y verifican ambos modos, catálogo y errores. También comprueban el formato de las respuestas, las citas y las métricas.
+7. Pulsa «Nueva conversación» y comprueba que el contador vuelve a cero en ambos modos. Prueba también a recargar y a reiniciar con una consulta pendiente. El servidor puede terminar una solicitud que ya recibió.
+8. Para verificar el cliente sin consumir tokens, ejecuta `node --test` desde `frontend`. Las pruebas sustituyen `fetch` y verifican ambos modos, catálogo, cancelación, historial y errores. Vite permite renderizar los componentes en Node sin un navegador. También comprueban el formato de las respuestas, las citas y las métricas.
 
 `Asistente.jsx` usa `useState` para la pregunta y el modo, y `useRef` para el foco y el acordeón. `Documentos.jsx` recorre las fuentes con `.map()`. Los tres acordeones iniciales comparten el atributo HTML `name` para que solo quede uno abierto.
 

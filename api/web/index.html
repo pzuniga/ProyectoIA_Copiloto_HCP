@@ -20,6 +20,10 @@
   <main>
     <h1>¿Qué quieres consultar?</h1>
     <p class="bajada">Explora guías y normas sobre huella de carbono de producto.</p>
+    <div class="barra-memoria">
+      <div><strong>Conversación temporal</strong><small id="contador" aria-live="polite"></small></div>
+      <button type="button" id="nueva" class="borde">Nueva conversación</button>
+    </div>
     <form id="consulta">
       <textarea id="pregunta" aria-label="Tu pregunta" required minlength="3" maxlength="1000"
         placeholder="Ej. ¿Qué es una unidad funcional?" rows="3"></textarea>
@@ -37,8 +41,10 @@
           <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
         </button>
       </div>
-      <small id="aviso" hidden>Se enviarán a Gemini tu pregunta y los fragmentos recuperados.</small>
+      <small id="aviso" hidden>Gemini recibe tu pregunta, el historial reciente de este modo y los fragmentos seleccionados.</small>
     </form>
+    <small id="memoria">Se conservan los últimos cinco intercambios por modo. Al recargar o reiniciar se borran ambos historiales de la pestaña.</small>
+    <div id="historial"></div>
     <details id="sugerencias" name="ayuda">
       <summary>
         <svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z"/></svg>

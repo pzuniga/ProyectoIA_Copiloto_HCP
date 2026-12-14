@@ -234,3 +234,21 @@ def test_indice_sin_resultados(servicio):
     resultado = servicio.consultar("¿Qué datos necesito?")
     assert resultado["respuesta"] == SIN_INFORMACION
     servicio.modelo.invoke.assert_not_called()
+
+
+def test_ventana_y_reinicio_en_consola(servicio):
+    """Al séptimo envío solo quedan las cinco rondas previas y /nueva vacía la sesión."""
+    buscador = servicio.vector_store.as_retriever.return_value
+    buscador.invoke.return_value = [Document(page_content="Ejemplo", metadata={"fuente": "guia.txt"})]
+    servicio.modelo.invoke.return_value = AIMessage(content="Resultado [1].")
+    preguntas = [f"Producto {i}" for i in range(7)] + ["/nueva", "Otro caso", ""]
+    with patch("src.rag_cadena.obtener_servicio_rag", return_value=servicio), \
+            patch("sys.argv", ["rag_cadena", "--conversar"]), patch("builtins.input", side_effect=preguntas):
+        main()
+    llamadas = servicio.modelo.invoke.call_args_list
+    assert len(llamadas) == 8
+    septima = llamadas[6].args[0].to_messages()[1].content
+    assert "Producto 0" not in septima and "Producto 1" in septima
+    assert septima.count("<turno>") == 5 and septima.count("Resultado") == 5
+    assert "<historial>" not in llamadas[7].args[0].to_messages()[1].content
+    assert [m["turnos_previos"] for m in registros()] == [0, 1, 2, 3, 4, 5, 5, 0]

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Respuesta from './Respuesta.jsx'
 import { consultarAsistente } from '../api/cliente.js'
+import { agregarTurno, MAX_TURNOS, nuevaConversacion } from '../utilidades/memoria.js'
 
 // Estos ejemplos solo completan el campo. El usuario puede editar la pregunta.
 const EJEMPLOS = [
@@ -26,25 +27,59 @@ const EJEMPLOS = [
   },
 ]
 
+// Los paneles mantienen sus propias citas, aunque varios turnos usen el mismo número.
+export function Conversacion({ turnos, modo }) {
+  const ultimo = turnos.at(-1)
+  if (!ultimo) return null
+  return (
+    <div className="conversacion" key={ultimo.id}>
+      <p className="pregunta-actual"><strong>Tu pregunta</strong>{ultimo.pregunta}</p>
+      <Respuesta resultado={ultimo.resultado} local={modo === 'local'} />
+      {turnos.length > 1 && (
+        <div className="anteriores">
+          <h2>Consultas anteriores</h2>
+          {turnos.slice(0, -1).reverse().map((turno) => (
+            <details key={turno.id}>
+              <summary>{turno.pregunta}</summary>
+              <Respuesta resultado={turno.resultado} local={modo === 'local'} />
+            </details>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Asistente() {
   const [pregunta, setPregunta] = useState('')
   const [modo, setModo] = useState('local')
   const campo = useRef(null)
   const ejemplos = useRef(null)
 
-  const [resultado, setResultado] = useState(null)
+  const [conversaciones, setConversaciones] = useState(nuevaConversacion)
+  const turnos = conversaciones[modo]
+  const ultimo = turnos.at(-1)
+  const secuencia = useRef(0)
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
   const solicitud = useRef(null)
 
   useEffect(() => () => solicitud.current?.abort(), [])
 
-  // Evita mostrar una respuesta anterior al cambiar la pregunta o el modo.
   function actualizar(texto, nuevoModo = modo) {
     setPregunta(texto)
     setModo(nuevoModo)
-    setResultado(null)
     setError('')
+  }
+
+  // El reinicio también invalida las respuestas que aún estén en camino.
+  function reiniciar() {
+    solicitud.current?.abort()
+    solicitud.current = null
+    setCargando(false)
+    setConversaciones(nuevaConversacion())
+    actualizar('')
+    requestAnimationFrame(() => campo.current?.focus())
   }
 
   async function enviar(evento) {
@@ -62,15 +97,19 @@ function Asistente() {
     ejemplos.current.open = false
     setCargando(true)
     setError('')
-    setResultado(null)
     try {
-      const datos = await consultarAsistente(texto, modo, control.signal)
-      if (!control.signal.aborted) setResultado(datos)
+      const resultado = await consultarAsistente(texto, modo, control.signal, turnos)
+      if (control.signal.aborted) return
+      const turno = { id: ++secuencia.current, pregunta: texto, resultado }
+      setConversaciones((actual) => agregarTurno(actual, modo, turno))
+      setPregunta('')
     } catch (fallo) {
       if (!control.signal.aborted) setError(fallo.message)
     } finally {
-      solicitud.current = null
-      setCargando(false)
+      if (solicitud.current === control) {
+        solicitud.current = null
+        setCargando(false)
+      }
     }
   }
 
@@ -89,6 +128,16 @@ function Asistente() {
 
   return (
     <>
+      <div className="barra-memoria">
+        <div>
+          <strong>Conversación temporal</strong>
+          <small aria-live="polite">Historial de este modo · {turnos.length}/{MAX_TURNOS}</small>
+        </div>
+        <button type="button" className="borde" onClick={reiniciar} title="Borrar la conversación de ambos modos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Nueva conversación
+        </button>
+      </div>
       <form id="consulta" onSubmit={enviar} aria-busy={cargando} noValidate>
         <textarea
           ref={campo}
@@ -97,7 +146,8 @@ function Asistente() {
           minLength={3}
           maxLength={1000}
           rows={3}
-          placeholder="Ej. ¿Qué es la huella de carbono de un producto?"
+          placeholder={ultimo ? 'Haz una pregunta de seguimiento…' : 'Ej. ¿Qué es la huella de carbono de un producto?'}
+          aria-describedby={modo === 'ia' ? 'memoria aviso' : 'memoria'}
           value={pregunta}
           disabled={cargando}
           onKeyDown={alPresionarTecla}
@@ -121,8 +171,9 @@ function Asistente() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
           </button>
         </div>
-        {modo === 'ia' && <small id="aviso">Este modo comparte tu pregunta y los fragmentos seleccionados con Gemini.</small>}
+        {modo === 'ia' && <small id="aviso">Gemini recibe tu pregunta, el historial reciente de este modo y los fragmentos seleccionados.</small>}
       </form>
+      <small id="memoria">Se conservan los últimos cinco intercambios por modo. Al recargar o reiniciar se borran ambos historiales de la pestaña.</small>
       {cargando && (
         <div className="espera">
           <span role="status">{modo === 'local' ? 'Buscando en los PDF…' : 'Esperando la respuesta de Gemini…'}</span>
@@ -130,7 +181,7 @@ function Asistente() {
         </div>
       )}
       {error && <p role="alert">{error}</p>}
-      {resultado && <Respuesta resultado={resultado} local={modo === 'local'} />}
+      <Conversacion turnos={turnos} modo={modo} />
       <details id="sugerencias" name="ayuda" ref={ejemplos}>
         <summary>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z" /></svg>

@@ -91,3 +91,36 @@ def test_generacion_con_pagina(entorno):
     assert respuesta.json()["citas"][0]["fuente"] == "guia.pdf"
     mensajes = entorno.modelo.invoke.call_args.args[0].to_messages()
     assert "guia.pdf | pág. 2" in mensajes[1].content
+
+
+def test_seguimiento_local_y_reinicio(entorno):
+    """Ejecuta búsquedas en SQLite con y sin la pregunta previa, sin chat ni embeddings."""
+    indice_pdf.indexar_pdf()
+    with TestClient(app) as cliente:
+        cuerpo = {"pregunta": "¿Y la unidad?", "solo_fuentes": True}
+        turno = {"pregunta": "Mantención minera", "respuesta": "Revisa los fragmentos recuperados."}
+        datos = cliente.post("/consultar", json={**cuerpo, "historial": [turno]}).json()
+        assert datos["fuentes"] == ["guia.pdf"]
+        assert datos["metricas"]["turnos_previos"] == 1
+        assert datos["metricas"]["tokens_historial_estimados"] == datos["metricas"]["tokens"]["total"] == 0
+        assert cliente.post("/consultar", json=cuerpo).json()["citas"] == []
+        entorno.modelo.invoke.assert_not_called()
+
+
+def test_cambio_de_tema_y_pregunta_breve(entorno):
+    """Una consulta completa cambia el tema y pasa a ser la referencia del seguimiento."""
+    indice_pdf.leer_paginas.return_value = [
+        (1, "Cemento gris a la salida de planta."),
+        (2, "Mantención en minería."),
+    ]
+    indice_pdf.indexar_pdf()
+    historial = [{"pregunta": "¿Cuánto cemento gris sale de la planta?", "respuesta": "Revisa la guía."}]
+    with TestClient(app) as cliente:
+        for pregunta in ("¿Cómo se mide la mantención en minería?", "¿Y la unidad?",
+                         "¿Qué límites del sistema debería considerar?"):
+            datos = cliente.post("/consultar", json={
+                "pregunta": pregunta, "historial": historial, "solo_fuentes": True,
+            }).json()
+            assert [c["paginas"] for c in datos["citas"]] == ["2"]
+            historial.append({"pregunta": pregunta, "respuesta": datos["respuesta"]})
+    entorno.modelo.invoke.assert_not_called()

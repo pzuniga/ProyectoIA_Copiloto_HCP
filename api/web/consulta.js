@@ -6,6 +6,32 @@ const resultado = document.querySelector("#resultado");
 const sugerencias = document.querySelector("#sugerencias");
 const ejemplos = document.querySelectorAll("[data-pregunta]");
 
+// Cada pestaña conserva hasta cinco intercambios por modo, únicamente en memoria.
+const conversaciones = {local: [], ia: []};
+const maxTurnos = 5;
+let solicitud = null;
+
+function mostrarHistorial() {
+  const turnos = conversaciones[formulario.elements.modo.value];
+  document.querySelector("#contador").textContent = "Historial de este modo · " + turnos.length + "/" + maxTurnos;
+  const historial = document.querySelector("#historial");
+  historial.replaceChildren();
+  for (const turno of [...turnos].reverse()) {
+    const fila = document.createElement("details");
+    const titulo = document.createElement("summary");
+    titulo.textContent = turno.pregunta;
+    const texto = document.createElement("p");
+    texto.textContent = turno.respuesta;
+    fila.append(titulo, texto);
+    for (const cita of turno.citas) {
+      const fuente = document.createElement("small");
+      fuente.textContent = "[" + cita.numero + "] " + cita.fuente + " · pág. " + cita.paginas;
+      fila.append(fuente, fragmento(cita.fragmento, turno.pregunta));
+    }
+    historial.append(fila);
+  }
+}
+
 // Muestra la cobertura que tiene el índice activo.
 async function cargarCatalogo() {
   const cobertura = document.querySelector("#cobertura");
@@ -53,11 +79,13 @@ function mostrarMetricas(datos) {
   lista.replaceChildren();
   const filas = [
     ["Buscador", datos.buscador === "chroma" ? "Chroma" : "SQLite"],
+    ["Intercambios previos", datos.turnos_previos ?? 0],
     ["Tiempo total", (datos.tiempo_total_ms / 1000).toLocaleString("es-CL", {maximumFractionDigits: 3}) + " s"],
     ["Tiempo de búsqueda", datos.tiempo_ms.busqueda + " ms"]
   ];
   if (datos.buscador === "chroma" || datos.tiempo_ms.generacion > 0) {
     filas.push(["Prompt", datos.version_prompt], ["Tiempo de generación", datos.tiempo_ms.generacion + " ms"],
+      ["Tokens por historial (aprox.)", datos.tokens_historial_estimados ?? 0],
       ["Tokens de chat", datos.tokens?.total ?? "Sin datos"],
       ["Costo estimado del chat", datos.costo_estimado_usd == null ? "Sin datos" :
         "USD " + datos.costo_estimado_usd.toLocaleString("es-CL", {maximumFractionDigits: 8})]);
@@ -105,6 +133,7 @@ function esperar(activo) {
 // Consulta la misma API que utiliza Swagger e informa los errores sin perder la pregunta.
 async function consultar(evento) {
   evento.preventDefault();
+  if (solicitud) return;
   const texto = pregunta.value.trim();
   const local = formulario.elements.modo.value === "local";
   resultado.hidden = true;
@@ -114,24 +143,39 @@ async function consultar(evento) {
   }
   sugerencias.open = false;
   document.querySelector("#catalogo").open = false;
+  const turnos = conversaciones[formulario.elements.modo.value];
+  const historial = turnos.map(turno => ({
+    pregunta: turno.pregunta, respuesta: Array.from(turno.respuesta).slice(0, 1200).join("")
+  }));
+  const control = new AbortController();
+  solicitud = control;
   esperar(true);
   estado.textContent = local ? "Buscando en los documentos…" : "Preparando respuesta con Gemini…";
   try {
     const respuesta = await fetch("/consultar", {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({pregunta: texto, solo_fuentes: local})
+      signal: control.signal,
+      body: JSON.stringify({pregunta: texto, solo_fuentes: local, historial})
     });
     const datos = await respuesta.json();
+    if (control.signal.aborted) return;
     if (!respuesta.ok) {
       estado.textContent = datos.mensaje;
       return;
     }
     estado.textContent = "";
     presentar(datos, local, texto);
+    turnos.push({pregunta: texto, respuesta: datos.respuesta, citas: datos.citas});
+    if (turnos.length > maxTurnos) turnos.shift();
+    mostrarHistorial();
+    pregunta.value = "";
   } catch {
-    estado.textContent = "No se pudo conectar con el servicio. Vuelve a intentarlo.";
+    if (!control.signal.aborted) estado.textContent = "No se pudo conectar con el servicio. Vuelve a intentarlo.";
   } finally {
-    esperar(false);
+    if (solicitud === control) {
+      solicitud = null;
+      esperar(false);
+    }
   }
 }
 
@@ -142,6 +186,24 @@ function actualizar() {
   resultado.hidden = true;
 }
 
+document.querySelector("#nueva").addEventListener("click", () => {
+  solicitud?.abort();
+  solicitud = null;
+  esperar(false);
+  conversaciones.local = [];
+  conversaciones.ia = [];
+  pregunta.value = "";
+  document.querySelector("#respuesta").textContent = "";
+  document.querySelector("#citas").replaceChildren();
+  document.querySelector("#metricas dl").replaceChildren();
+  actualizar();
+  mostrarHistorial();
+  pregunta.focus();
+});
+formulario.addEventListener("change", evento => {
+  if (evento.target.name === "modo") mostrarHistorial();
+});
+mostrarHistorial();
 formulario.addEventListener("submit", consultar);
 formulario.addEventListener("input", actualizar);
 pregunta.addEventListener("keydown", evento => {

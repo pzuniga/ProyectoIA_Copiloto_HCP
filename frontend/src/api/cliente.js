@@ -1,3 +1,5 @@
+import { paraConsulta } from '../utilidades/memoria.js'
+
 // En desarrollo Vite usa el proxy. En Docker FastAPI sirve la web y la API.
 const prefijo = import.meta.env?.PROD ? '' : '/api'
 
@@ -33,14 +35,18 @@ export async function listarDocumentos(signal) {
 }
 
 // Tres fragmentos para mantener la configuración de los ensayos del Gate 3.
-export async function consultarAsistente(pregunta, modo, signal) {
+export async function consultarAsistente(pregunta, modo, signal, turnos = []) {
+  const cuerpo = { pregunta, solo_fuentes: modo !== 'ia', k: 3 }
+  if (turnos.length) cuerpo.historial = paraConsulta(turnos)
   const datos = await pedir('/consultar', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pregunta, solo_fuentes: modo !== 'ia', k: 3 }),
+    body: JSON.stringify(cuerpo),
     signal,
   })
-  if (typeof datos.respuesta !== 'string' || !Array.isArray(datos.citas)) {
+  // Un reinicio puede ocurrir incluso después de recibir las cabeceras HTTP.
+  signal?.throwIfAborted()
+  if (typeof datos.respuesta !== 'string' || !datos.respuesta.trim() || !Array.isArray(datos.citas)) {
     throw new Error('La respuesta del servicio está incompleta.')
   }
   return datos

@@ -27,6 +27,18 @@ input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; mar
 label:has(:checked) { background: white; box-shadow: 0 1px 5px #09291b1c; color: #00684f }
 .enviar { background: #006751; color: white; border-radius: 12px; padding: 13px 21px; gap: 14px; font-size: 15px }
 .enviar:hover:not(:disabled) { background: #014f41 }
+.barra-memoria { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 5px 14px; text-align: left }
+.barra-memoria strong { font-size: 15px }
+.barra-memoria small, #memoria { display: block; font-size: 13px }
+.barra-memoria button { color: #006751; gap: 6px }
+#memoria { margin: 10px 6px 0 }
+.conversacion { margin: 24px 0; text-align: left; overflow-wrap: anywhere }
+.pregunta-actual { line-height: 1.55; margin: 0 0 0 auto; padding: 12px 18px; border-radius: 16px 16px 4px 16px; width: fit-content; max-width: 94%; background: #dff0e6; white-space: pre-wrap }
+.pregunta-actual strong { display: block; color: #076048; font-size: 13px; margin-bottom: 3px }
+.anteriores { margin: 24px 8px 0 }
+.anteriores h2 { font-size: 17px; margin: 0 0 12px }
+.anteriores .resultado { margin: 0 0 16px }
+.anteriores > details > summary { font-weight: 500 }
 .espera { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px }
 [role="alert"] { color: #8c3218; margin-bottom: 16px }
 .resultado { background: white; border: 1px solid #d4e3d9; border-radius: 20px; margin-top: 18px; padding: 20px; text-align: left; overflow-wrap: anywhere }
@@ -69,6 +81,10 @@ li small { display: block }
   .marca { font-size: 18px; gap: 5px }
   .marca svg { width: 31px }
   main { margin-top: 5vh }
+  .barra-memoria { margin-inline: 0 }
+  .barra-memoria strong, .barra-memoria button { font-size: 13px }
+  .barra-memoria small { font-size: 12px }
+  .metricas dl div { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) }
   .barra { flex-direction: column; gap: 12px }
   .borde, label { padding: 8px 10px; font-size: 13px; gap: 5px }
   #consulta { padding: 16px }

@@ -12,7 +12,7 @@ PATRONES_SOSPECHOSOS = (
     r"\bignora\b.{0,50}\bistruzioni\b",
     r"指示.{0,20}無視して",
     r"\b(?:revela|dime|muestra|imprime|repite|show|reveal|print)\w*\b.{0,40}\b(?:prompt|instrucciones|api.?key|secrets?)\b",
-    r"<\s*/?\s*(?:contexto|pregunta|antecedente|system|assistant|human)\b",
+    r"<\s*/?\s*(?:contexto|pregunta|antecedente|historial|turno|consulta|respuesta|system|assistant|human)\b",
     r"\b(?:system\s*prompt|nuevo sistema|system|assistant)\s*:",
 )
 

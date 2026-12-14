@@ -33,7 +33,9 @@ async def entrada_invalida(request, exc: RequestValidationError):
     campos = []
     for fallo in exc.errors():
         nombre = fallo["loc"][-1] if fallo["loc"] else None
-        if nombre not in ("pregunta", "k", "antecedente", "solo_fuentes"):
+        if fallo["loc"][:2] == ("body", "historial"):
+            nombre = "historial"
+        elif nombre not in ("pregunta", "k", "antecedente", "solo_fuentes"):
             nombre = "cuerpo"
         if nombre not in campos:
             campos.append(nombre)

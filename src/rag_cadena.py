@@ -10,13 +10,21 @@ from src import config  # Define los parámetros predeterminados.
 from src.errores_gemini import ERRORES_GEMINI, codigo_proveedor, mensaje_gemini  # Diagnóstico seguro.
 from src.indice_pdf import buscar_pdf  # Recupera texto y páginas del índice local.
 from src.llm import obtener_modelo_chat  # Crea el cliente de generación cuando se necesita.
+from src.memoria import (
+    MAX_RESPUESTA, MAX_TURNOS,  # Acotan la sesión de consola.
+    consulta_con_contexto, formatear_historial, validar_historial,  # Separan memoria y evidencia.
+)
 from src.metricas import guardar_jsonl, medir, resumir_uso  # Registra duración, tokens y costo.
 from src.prevencion_prompt_inyection import (
     IntentoDeInyeccionError,  # Distingue bloqueos de errores de entrada.
     filtrar_documentos,  # Descarta instrucciones incrustadas en los fragmentos.
     validar_pregunta,  # Comprueba la consulta antes de usar servicios externos.
 )
-from src.prompts import CITAS_INVALIDAS, PROMPT_RAG, SIN_INFORMACION, VERSION_PROMPT_RAG  # Plantilla y control de versión.
+from src.prompts import (
+    preparar_prompt,  # Separa los turnos del material que se puede citar.
+    CITAS_INVALIDAS, SIN_INFORMACION,  # Respuestas seguras.
+    VERSION_PROMPT_RAG,  # Versión base para consultas independientes.
+)
 from src.rag_indexer import (
     VectorStoreVacio,  # Permite indicar cómo preparar la base.
     buscar_similares,  # Recupera fichas técnicas mediante LangChain.
@@ -38,7 +46,7 @@ class ServicioRAG:
         self.modelo = modelo
 
     def consultar(self, pregunta: str, k: int | None = None, antecedente: str = "",
-                  solo_fuentes: bool = False) -> dict:
+                  solo_fuentes: bool = False, historial: list | None = None) -> dict:
         """Responde con fuentes verificables y deja un registro por intento."""
         inicio = perf_counter()
         k = config.K_POR_DEFECTO if k is None else k
@@ -46,7 +54,7 @@ class ServicioRAG:
         metricas = {
             "tiempo_ms": tiempos, "k": k, "version_prompt": VERSION_PROMPT_RAG,
             "tokens": {"entrada": 0, "salida": 0, "total": 0}, "costo_estimado_usd": 0.0,
-            "chunks_descartados": 0,
+            "chunks_descartados": 0, "turnos_previos": 0, "tokens_historial_estimados": 0,
         }
         estado = "error"
         etapa = "seguridad"
@@ -55,12 +63,14 @@ class ServicioRAG:
                 validar_pregunta(pregunta)
                 if antecedente:
                     validar_pregunta(antecedente)
+                turnos = validar_historial(historial)
+                metricas["turnos_previos"] = len(turnos)
                 if type(k) is not int or not 1 <= k <= 8:
                     raise ValueError("k debe ser un entero entre 1 y 8.")
 
             etapa = "busqueda"
             with medir(tiempos, etapa):
-                consulta = f"{antecedente} {pregunta}".strip()
+                consulta = consulta_con_contexto(pregunta, antecedente, turnos)
                 if self.vector_store is not None and not solo_fuentes:
                     metricas["buscador"] = "chroma"
                     documentos = buscar_similares(self.vector_store, consulta, k)
@@ -78,10 +88,11 @@ class ServicioRAG:
                 metricas["chunks_descartados"] = len(documentos) - len(seguros)
                 contexto, referencias = formatear_contexto(seguros)
                 if seguros and not solo_fuentes:
-                    mensajes = PROMPT_RAG.invoke({
-                        "contexto": contexto, "pregunta": escape(pregunta),
-                        "antecedente": escape(antecedente),
-                    })
+                    mensajes, version, extra = preparar_prompt(
+                        contexto, escape(pregunta), escape(antecedente), formatear_historial(turnos)
+                    )
+                    metricas["version_prompt"] = version
+                    metricas["tokens_historial_estimados"] = extra
 
             respuesta, citas = SIN_INFORMACION, []
             motivo = "sin_evidencia"
@@ -141,20 +152,29 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Consulta los PDF del catálogo HCP")
     entrada = parser.add_mutually_exclusive_group(required=True)
     entrada.add_argument("pregunta", nargs="?", help="Pregunta entre comillas")
-    entrada.add_argument("--conversar", action="store_true", help="Conserva la pregunta anterior")
+    entrada.add_argument("--conversar", action="store_true", help="Recuerda cinco intercambios. /nueva borra el historial")
     parser.add_argument("--k", type=int, default=config.K_POR_DEFECTO)
     parser.add_argument("--solo-fuentes", action="store_true", help="Busca sin llamar a Gemini")
     args = parser.parse_args()
     servicio = obtener_servicio_rag()
-    anterior = ""
+    historial = []
     while True:
         pregunta = input("Pregunta (Enter para salir): ").strip() if args.conversar else args.pregunta
         if args.conversar and not pregunta:
             break
         try:
-            resultado = servicio.consultar(pregunta, args.k, anterior, args.solo_fuentes)
+            if args.conversar and pregunta.casefold() == "/nueva":
+                historial.clear()
+                print("Nueva conversación.")
+                continue
+            if args.conversar and not 3 <= len(pregunta) <= 1000:
+                print("Escribe entre 3 y 1000 caracteres.")
+                continue
+            resultado = servicio.consultar(pregunta, args.k, solo_fuentes=args.solo_fuentes, historial=historial)
             print(json.dumps(resultado, ensure_ascii=False, indent=2))
-            anterior = pregunta
+            if args.conversar:
+                historial.append({"pregunta": pregunta, "respuesta": resultado["respuesta"][:MAX_RESPUESTA]})
+                historial = historial[-MAX_TURNOS:]
         except (IntentoDeInyeccionError, VectorStoreVacio, config.ConfiguracionError) as error:
             if not args.conversar:
                 parser.exit(1, f"{error}\n")

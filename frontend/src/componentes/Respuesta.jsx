@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { partesRespuesta, tituloResultado } from '../utilidades/respuesta.js'
 import Metricas from './Metricas.jsx'
 
@@ -6,10 +6,11 @@ function Respuesta({ resultado, local }) {
   const { respuesta, citas, metricas } = resultado
   const [aviso, setAviso] = useState('')
   const fuentes = useRef(null)
+  const prefijo = useId()
 
   // Cada referencia conserva el número original, incluso si solo se citó el pasaje 3.
   function abrirCita(numero) {
-    const panel = fuentes.current.querySelector('#cita-' + numero)
+    const panel = fuentes.current.querySelector('[data-cita="' + numero + '"]')
     if (!panel) return
     panel.open = true
     panel.querySelector('summary').focus()
@@ -41,7 +42,7 @@ function Respuesta({ resultado, local }) {
             if (numero && citas.some((cita) => cita.numero === numero)) {
               return (
                 <button key={indice} className="referencia" aria-label={'Abrir fuente ' + numero}
-                  aria-controls={'cita-' + numero} onClick={() => abrirCita(numero)}>
+                  aria-controls={prefijo + '-cita-' + numero} onClick={() => abrirCita(numero)}>
                   {texto}
                 </button>
               )
@@ -52,7 +53,7 @@ function Respuesta({ resultado, local }) {
       )}
       <div ref={fuentes}>
         {citas.map((cita) => (
-          <details key={cita.numero} id={'cita-' + cita.numero}>
+          <details key={cita.numero} data-cita={cita.numero} id={prefijo + '-cita-' + cita.numero}>
             <summary>
               <span className="numero-cita">[{cita.numero}]</span>
               <span>{cita.seccion || cita.fuente} · pág. {cita.paginas}</span>
