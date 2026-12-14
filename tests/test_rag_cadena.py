@@ -112,6 +112,34 @@ def test_sin_respaldo(servicio, texto):
     assert resultado["metricas"]["tokens"] is None
 
 
+@pytest.mark.parametrize("pasaje,regla", [
+    ("The supplier shall record the period.", "shall y must expresan obligación"),
+    ("The company must report the unit.", "shall y must expresan obligación"),
+    ("The inventory should include the container.", "should expresa recomendación"),
+    ("The supplier may add an annex.", "may expresa permiso"),
+    ("Ejemplo de unidad para un servicio.", "Identifica los ejemplos como tales"),
+])
+def test_reglas_normativas_en_mensaje_de_sistema(servicio, pasaje, regla):
+    """Comprueba qué instrucciones y evidencia recibe el chat antes de responder."""
+    documento = Document(page_content=pasaje, metadata={
+        "fuente": "guia.pdf", "seccion": "Guía de prueba", "paginas": "8",
+    })
+    servicio.vector_store.as_retriever.return_value.invoke.return_value = [documento]
+    servicio.modelo.invoke.return_value = AIMessage(content="Pasaje de prueba [1].")
+    pregunta = "¿Qué indica la guía sobre este caso?"
+    resultado = servicio.consultar(pregunta, k=3)
+    servicio.modelo.invoke.assert_called_once()
+    sistema, humano = servicio.modelo.invoke.call_args.args[0].to_messages()
+    assert (sistema.type, humano.type) == ("system", "human")
+    assert regla in sistema.content and regla not in humano.content
+    assert pasaje not in sistema.content and pasaje in humano.content
+    assert f"<pregunta>{pregunta}</pregunta>" in humano.content
+    assert resultado["citas"][0]["fragmento"] == pasaje
+    registro, = registros()
+    assert registro["version_prompt"] == resultado["metricas"]["version_prompt"] == "hcp_pdf_v4"
+    assert registro["k"] == 3
+
+
 def test_fallo_y_privacidad(servicio):
     """Registra un fallo de búsqueda sin persistir correos ni credenciales de ejemplo."""
     servicio.vector_store.as_retriever.return_value.invoke.side_effect = ConnectionError()

@@ -73,6 +73,21 @@ SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora 
 
 La API valida la entrada y filtra los fragmentos antes de generar. Recupera hasta cuatro por defecto. La numeración de las citas permite contrastar la respuesta con el PDF. Una cita válida por sí sola no garantiza que la conclusión sea correcta.
 
+## Etapa 12.1 | Interpretación de las fuentes
+
+La [versión anterior del prompt](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/163cf0f876affecf0bd9d0343401be1b0227cb44/src/prompts.py) y las [seis respuestas de referencia](docs/validacion_etapa_11_3.md) permiten comparar el cambio. En [hcp_pdf_v4](src/prompts.py) el mensaje de sistema pide conservar el carácter de cada afirmación y las negaciones, identificar ejemplos y citar las condiciones y excepciones presentes en la evidencia. Se conservan el mensaje humano, el recuperador y el formato de las citas.
+
+Para probar PACT-02 con el índice real de Windows ya preparado, ejecuta en PowerShell desde la raíz del proyecto y con el entorno virtual activo. El ajuste de búsqueda se aplica a esa sesión. La consulta usa Gemini y puede generar costos.
+
+```powershell
+$env:BUSQUEDA_PDF = "chroma"
+python -m src.rag_cadena "En PACT v3.0, ¿cómo se trata el peso del envase en la unidad declarada y cómo se tratan sus emisiones en la huella del producto?" --k 3
+```
+
+Comprueba que las métricas indiquen `hcp_pdf_v4`, `chroma` y k = 3. La respuesta debe distinguir la exclusión del peso del envase de la recomendación de incluir sus emisiones, con respaldo en la página 28. Como contraste, en GHG-01 debe mantener la obligación de recoger datos primarios para los procesos propios o controlados. Si cambia la evidencia recuperada, registra esa diferencia al comparar con la versión anterior.
+
+Para R4 y R8, las [pruebas de la cadena](tests/test_rag_cadena.py) comprueban qué reglas recibe el modelo simulado, la separación de roles, la conservación del pasaje y la versión registrada. La revisión de la respuesta real requiere ejecutar la consulta y contrastarla con la fuente.
+
 ## Verificar la instalación
 
 - [Inventario](http://127.0.0.1:8002/corpus), [salud](http://127.0.0.1:8002/salud) y [Swagger](http://127.0.0.1:8002/docs).
