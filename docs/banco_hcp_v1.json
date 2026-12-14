@@ -1,0 +1,252 @@
+{
+  "version": "1.0",
+  "version_catalogo": "2.0",
+  "idioma_preguntas": "es",
+  "casos": [
+    {
+      "id": "NCH-01",
+      "pregunta": "¿Qué es una unidad funcional?",
+      "respuesta_esperada": "La unidad funcional expresa de forma medible el desempeño de un sistema producto. Sirve de referencia para relacionar las entradas y salidas con la función que se está evaluando.",
+      "referencias": [
+        {
+          "fuente": "NCH",
+          "pagina_pdf": 19,
+          "seccion": "3.1.3.7"
+        },
+        {
+          "fuente": "NCH",
+          "pagina_pdf": 29,
+          "seccion": "6.3.3"
+        }
+      ]
+    },
+    {
+      "id": "NCH-02",
+      "pregunta": "¿En qué se diferencia la unidad declarada de la unidad funcional según la NCh-ISO 14067?",
+      "respuesta_esperada": "La unidad declarada expresa una cantidad de producto que sirve de referencia para una HCP parcial, por ejemplo un kilogramo de acero primario. La unidad funcional cuantifica el desempeño del sistema producto.",
+      "referencias": [
+        {
+          "fuente": "NCH",
+          "pagina_pdf": 19,
+          "seccion": "3.1.3.7 y 3.1.3.8"
+        }
+      ]
+    },
+    {
+      "id": "NCH-03",
+      "pregunta": "Según la NCh-ISO 14067, ¿en qué condiciones se pueden comparar dos huellas parciales mediante unidades declaradas?",
+      "respuesta_esperada": "Las etapas del ciclo de vida excluidas deben ser las mismas en ambos estudios. El apartado 6.3.3 limita este tipo de comparación a fines comerciales y remite al anexo B.",
+      "referencias": [
+        {
+          "fuente": "NCH",
+          "pagina_pdf": 29,
+          "seccion": "6.3.3"
+        }
+      ]
+    },
+    {
+      "id": "NCH-04",
+      "pregunta": "¿Qué exige la NCh-ISO 14067 al aplicar criterios de corte para excluir flujos menores del inventario?",
+      "respuesta_esperada": "Hay que definir criterios coherentes al definir el objetivo y el alcance, informar qué datos se excluyen por su escasa importancia y evaluar y documentar el efecto de los cortes en el resultado del estudio.",
+      "referencias": [
+        {
+          "fuente": "NCH",
+          "pagina_pdf": 31,
+          "seccion": "6.3.4.3"
+        }
+      ]
+    },
+    {
+      "id": "CON-01",
+      "pregunta": "¿Qué unidad declarada corresponde al cemento gris a la salida de planta?",
+      "respuesta_esperada": "La tabla de construcción usa como ejemplo una tonelada de cemento gris a la salida de planta, indicando el tipo de cemento y el contenido de clínker. La referencia de la fila es EN 16908.",
+      "referencias": [
+        {
+          "fuente": "CON",
+          "pagina_pdf": 19,
+          "seccion": "1.6.3, tabla 4"
+        }
+      ]
+    },
+    {
+      "id": "CON-02",
+      "pregunta": "En la guía de construcción, ¿qué cambia si amplío los límites de A1-A3 a A1-A5?",
+      "respuesta_esperada": "A1-A3 abarca desde la extracción de materias primas hasta la salida de fábrica. A1-A5 añade el traslado a la obra y la instalación del producto.",
+      "referencias": [
+        {
+          "fuente": "CON",
+          "pagina_pdf": 18,
+          "seccion": "1.6.2, figura 2"
+        }
+      ]
+    },
+    {
+      "id": "CON-03",
+      "pregunta": "Antes de cuantificar un material de construcción, ¿basta con elegir la c-PCR de la tabla 2 de la guía sectorial?",
+      "respuesta_esperada": "La tabla es orientativa. Hay que revisar el repositorio oficial del programa para comprobar si existe una regla más reciente o más específica para la familia de materiales.",
+      "referencias": [
+        {
+          "fuente": "CON",
+          "pagina_pdf": 12,
+          "seccion": "1.3.1, introducción a la tabla 2"
+        }
+      ]
+    },
+    {
+      "id": "MIN-01",
+      "pregunta": "¿Qué unidad declarada se usa para el servicio de mantención en minería?",
+      "respuesta_esperada": "La guía usa como ejemplo una hora-servicio para la mantención de equipos mineros. Equivale a una hora de mantención efectivamente ejecutada.",
+      "referencias": [
+        {
+          "fuente": "MIN",
+          "pagina_pdf": 33,
+          "seccion": "Capítulo 4, tabla 4, mantención de equipos mineros"
+        }
+      ]
+    },
+    {
+      "id": "MIN-02",
+      "pregunta": "¿Cómo debe justificar un proveedor minero el período de los datos de su estudio de HCP?",
+      "respuesta_esperada": "Debe identificar el año o intervalo utilizado, comprobar que corresponde al objetivo y a los límites del sistema y dejar por escrito la justificación del período elegido.",
+      "referencias": [
+        {
+          "fuente": "MIN",
+          "pagina_pdf": 34,
+          "seccion": "Capítulo 5, límite temporal"
+        }
+      ]
+    },
+    {
+      "id": "MIN-03",
+      "pregunta": "Según la tabla 7 de la guía de proveedores mineros, ¿qué datos pediría a Logística para registrar fletes y consumo de la flota propia?",
+      "respuesta_esperada": "A Logística o Transporte le pediría las toneladas-kilómetro por modalidad de transporte y los litros de combustible utilizados por la flota propia.",
+      "referencias": [
+        {
+          "fuente": "MIN",
+          "pagina_pdf": 38,
+          "seccion": "5.1.1, tabla 7, Logística / Transporte"
+        }
+      ]
+    },
+    {
+      "id": "MAN-01",
+      "pregunta": "En la calculadora del proveedor minero, ¿en qué unidad ingreso la cantidad producida en el período y qué efecto tiene el campo de metodología de contabilidad?",
+      "respuesta_esperada": "Se ingresa la producción del período en la unidad declarada previamente. El campo de metodología informa la regla utilizada y no modifica el cálculo de la plataforma.",
+      "referencias": [
+        {
+          "fuente": "MAN",
+          "pagina_pdf": 14,
+          "seccion": "2.1, datos generales"
+        }
+      ]
+    },
+    {
+      "id": "MAN-02",
+      "pregunta": "En el módulo de proveedores mineros, ¿qué información se registra como entrada de un proceso y qué botón confirma el registro?",
+      "respuesta_esperada": "Se registran energía y materiales, junto con la logística del transporte cuando corresponda. Al terminar cada entrada se debe pulsar «Agregar entrada» para que quede registrada.",
+      "referencias": [
+        {
+          "fuente": "MAN",
+          "pagina_pdf": 16,
+          "seccion": "2.2.2, entradas de proceso"
+        }
+      ]
+    },
+    {
+      "id": "VER-01",
+      "pregunta": "Según la guía de verificadores de HuellaChile, ¿qué debe explicitar el alcance de la verificación para un proyecto de reducción de emisiones, además de los límites del inventario?",
+      "respuesta_esperada": "Debe identificar el escenario de referencia que se empleará y los efectos secundarios que se consideren materiales.",
+      "referencias": [
+        {
+          "fuente": "VER",
+          "pagina_pdf": 15,
+          "seccion": "4.2.5, alcance"
+        }
+      ]
+    },
+    {
+      "id": "VER-02",
+      "pregunta": "¿Se permite el muestreo de la información de la declaración para un aseguramiento razonable en HuellaChile?",
+      "respuesta_esperada": "Para ese nivel, la guía de HuellaChile exige revisar el 100 % de la información utilizada en la declaración. Por tanto, descarta la revisión de una muestra.",
+      "referencias": [
+        {
+          "fuente": "VER",
+          "pagina_pdf": 21,
+          "seccion": "5.3.2, muestreo"
+        }
+      ]
+    },
+    {
+      "id": "EA3-01",
+      "pregunta": "En la industria del cobre, ¿dónde contabiliza la minera el combustible de un contratista si lo suministra ella y qué cambia si lo suministra un tercero?",
+      "respuesta_esperada": "Según la guía sectorial, si la minera compra y entrega el combustible, registra las emisiones de uso en alcance 1. Si el combustible proviene de una fuente externa, las registra en alcance 3 según la categoría del servicio.",
+      "referencias": [
+        {
+          "fuente": "EA3",
+          "pagina_pdf": 26,
+          "seccion": "Capítulo 3, categoría 1, servicios de terceros"
+        }
+      ]
+    },
+    {
+      "id": "EA3-02",
+      "pregunta": "Según la guía de alcance 3 de la industria del cobre, ¿puedo estimar la categoría 3 con el gasto y qué métodos se admiten?",
+      "respuesta_esperada": "La guía descarta el método basado en gasto para esa categoría. Admite datos específicos del proveedor o promedios de la industria. Se debe evitar volver a incluir emisiones de los alcances 1 y 2.",
+      "referencias": [
+        {
+          "fuente": "EA3",
+          "pagina_pdf": 31,
+          "seccion": "Capítulo 3, categoría 3"
+        }
+      ]
+    },
+    {
+      "id": "GHG-01",
+      "pregunta": "Según el GHG Protocol Product Standard, ¿para qué procesos es obligatorio recopilar datos primarios?",
+      "respuesta_esperada": "La empresa debe recopilar datos de todos los procesos incluidos en el inventario. Exige datos primarios para aquellos que le pertenecen o que están bajo su control.",
+      "referencias": [
+        {
+          "fuente": "GHG",
+          "pagina_pdf": 49,
+          "seccion": "8.2, requisitos de recopilación de datos"
+        }
+      ]
+    },
+    {
+      "id": "GHG-02",
+      "pregunta": "¿Cuáles son los cinco indicadores de calidad de datos del GHG Protocol Product Standard?",
+      "respuesta_esperada": "Los cinco indicadores son la representatividad tecnológica, geográfica y temporal, la integridad de la cobertura de los datos y su fiabilidad.",
+      "referencias": [
+        {
+          "fuente": "GHG",
+          "pagina_pdf": 50,
+          "seccion": "Capítulo 8, indicadores de calidad de datos"
+        }
+      ]
+    },
+    {
+      "id": "PACT-01",
+      "pregunta": "Según PACT v3.0, ¿el límite de la cuna a la puerta incluye el transporte aguas arriba, el uso y el fin de vida del producto?",
+      "respuesta_esperada": "Incluye las emisiones directas y las de etapas previas atribuibles al producto, incluido el transporte aguas arriba. Excluye las emisiones posteriores del uso y del fin de vida.",
+      "referencias": [
+        {
+          "fuente": "PACT",
+          "pagina_pdf": 26,
+          "seccion": "3.2.3, figura 5"
+        }
+      ]
+    },
+    {
+      "id": "PACT-02",
+      "pregunta": "En PACT v3.0, ¿cómo se trata el peso del envase en la unidad declarada y cómo se tratan sus emisiones en la huella del producto?",
+      "respuesta_esperada": "La unidad declarada corresponde al producto sin el peso del envase. PACT recomienda incluir en la huella las emisiones asociadas al envase.",
+      "referencias": [
+        {
+          "fuente": "PACT",
+          "pagina_pdf": 28,
+          "seccion": "3.2.4, texto anterior a la tabla 4"
+        }
+      ]
+    }
+  ]
+}
