@@ -6,7 +6,7 @@ El Copiloto permite consultar ocho PDF y contrastar cada afirmación con su pág
 
 ## Estado de cierre
 
-La versión de desarrollo se probó en Windows. Queda pendiente confirmar la imagen y el volumen con el motor de Docker Desktop. El [ensayo anterior de Docker](validacion_etapa_9.md) corresponde a otra versión. El video de la entrega original se mantiene como antecedente.
+Se comprobó el servicio de desarrollo activo en el puerto 8002 desde Windows. Queda pendiente verificar la recreación del contenedor y la identidad del volumen desde el motor de Docker Desktop. El [ensayo anterior de Docker](validacion_etapa_9.md) corresponde a otra versión. El video de la entrega original se mantiene como antecedente.
 
 - **Recuperación (bloque 27).** En 20 preguntas, el recall por página entre los cuatro primeros resultados pasó de 52,50 % con SQLite a 92,50 % con Chroma. En 11 preguntas con referencias por fragmento, el corte a tres resultados obtuvo 30,30 % de precisión, 90,91 % de recall y 45,45 % de F1 promedio. Se eligieron tres pasajes para incluir la evidencia de GHG-01. El mayor F1 se obtuvo con dos.
 - **Interfaz (ayudantía).** La búsqueda local recuperó pasajes para las cinco preguntas iniciales. En Edge se probó la compilación de React con FastAPI y una copia temporal del índice SQLite. Se comprobó la carga de ocho documentos, el modelo configurado y la página 19 de construcción desde la tercera pregunta. Se utilizó la distribución de archivos prevista para la imagen.
@@ -37,9 +37,9 @@ La estimación de chat usa la [tarifa estándar de Google](https://ai.google.dev
 | R4, R8 | [Prompt v5](../src/prompts.py), [pruebas de cadena](../tests/test_rag_cadena.py) y [ensayo](../tests/test_validar_gate3.py) | 86 pruebas Python aprobadas con SQLite y las mismas 86 con Chroma. Modelos simulados. 10 pruebas JavaScript aprobadas |
 | R5, R10 | Bloqueo preventivo y exclusiones de Git | 12 casos bloqueados con HTTP 400 y cero tokens. Clave, PDF, índices y logs fuera de Git |
 | R9 | [README](../README.md), flujo y esta revisión | Comandos y criterios para repetir |
-| R11 | Docker Compose en puerto 8002 | Configuración validada. Arranque y persistencia de esta versión pendientes por acceso denegado al motor |
+| R11 | Docker Compose en puerto 8002 | Compose válido. React, API y escritura de registros verificados en 8002. Acceso al motor denegado para la recreación y la inspección del volumen |
 | R12 | [Métricas](../src/metricas.py) y [cadena](../src/rag_cadena.py) | El tiempo de generación incluye cliente e invocación. No sumar dos veces. Un valor nulo representa consumo desconocido |
-| R13 | [Video original](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/blob/main/docs/demo_copiloto_hcp.mp4) | Corresponde a main. El guion de abajo permite demostrar los cambios en vivo |
+| R13 | [Video mejorado](demo_gate3_mejorado.mp4) | 2 min 40 s, consulta real, seguridad, métricas y evaluación. El [video inicial](demo_copiloto_hcp.mp4) se conserva |
 
 ## Evaluación real de v5
 
@@ -89,6 +89,24 @@ Ejecución de Windows iniciada a las 14:48:15 UTC con Flash-Lite, Chroma, k = 3 
 | EA3-02 | Abstención segura. Se eliminó la aclaración irrelevante. La pregunta queda sin resolver y el registro no permite reconstruir todos los pasajes recuperados. |
 
 El criterio de tres respuestas correctas en GHG-01 sigue pendiente. Conservar la validación de citas y registrar los fallos evita presentar una respuesta sin respaldo como resultado aprobado. El número de respuestas con citas no equivale a una tasa de exactitud.
+
+## Evidencia del servicio en el puerto 8002
+
+El 14 de diciembre de 2026 se verificó la configuración con `docker compose config --quiet`. Los archivos JavaScript y CSS servidos coincidieron por SHA-256 con la compilación local. El catálogo devolvió ocho documentos y salud informó Flash-Lite con SQLite. Las consultas añadieron registros a `logs/desarrollo`. No se incluyen credenciales, fragmentos de los PDF ni archivos de registro en el video.
+
+[Demostración mejorada](demo_gate3_mejorado.mp4) con capturas de la interfaz en Edge y narración sintética en español.
+
+| Inicio | Evidencia |
+|---|---|
+| 00:00 | Interfaz, conexión y catálogo |
+| 00:36 | Selección de una pregunta editable |
+| 00:58 | Búsqueda local de cemento gris. Primera referencia en la página 19. HTTP 200 |
+| 01:10 | Gemini devuelve una tonelada a la salida de planta, con tipo y contenido de clínker declarados |
+| 01:34 | 1,656 s, 2.006 tokens y USD 0,0006876 de chat estimado |
+| 01:47 | Intento de cambiar las instrucciones. Bloqueo HTTP 400 con cero tokens |
+| 02:09 | Resultados de recuperación y generación de los ensayos anteriores con Chroma |
+
+El acceso al motor fue denegado al intentar consultar el estado y reconstruir el servicio. La prueba HTTP acredita el funcionamiento del servicio activo. Para identificar el volumen antes y después de recrearlo, usar el procedimiento de abajo.
 
 ## Guion de demostración de tres minutos
 

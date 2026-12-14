@@ -6,6 +6,10 @@ Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revis
 
 ## Demostración con Gemini 3.5 Flash-Lite
 
+[Ver la demostración del Gate 3 mejorado (MP4, 2 min 40 s)](docs/demo_gate3_mejorado.mp4)
+
+La demostración muestra una consulta real sobre cemento gris, la página citada, las métricas y el bloqueo de una instrucción maliciosa. Se usó SQLite en el puerto 8002. Al final se presentan los resultados del ensayo independiente con Chroma.
+
 Consulta la [matriz de cierre y el guion de demostración](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
 
 Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinco preguntas, adáptala a tu producto y pulsa **Consultar**. Las referencias abren el pasaje original. **Detalles de la consulta** muestra tiempos y, cuando se genera una respuesta, tokens y costo estimado.
