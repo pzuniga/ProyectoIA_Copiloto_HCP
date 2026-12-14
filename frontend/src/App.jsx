@@ -41,7 +41,7 @@ function App() {
             Detalles de conexión
           </summary>
           {error ? (
-            <p role="alert">Revisa FastAPI en el puerto 8014 y recarga la página.</p>
+            <p role="alert">Revisa la conexión con FastAPI y recarga la página.</p>
           ) : salud ? (
             <>
               <p>FastAPI está disponible. Modelo configurado <strong>{salud.modelo_chat}</strong></p>

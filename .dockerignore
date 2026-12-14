@@ -5,4 +5,12 @@
 !api/*.py
 !docs/catalogo_corpus.json
 !docs/banco_hcp_v1.json
-!api/web/*
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/**
+!frontend/public/andes.svg
+**/.env*
+**/*.pem
+**/*.key

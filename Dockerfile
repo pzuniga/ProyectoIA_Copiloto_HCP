@@ -1,3 +1,13 @@
+# Compila React sin instalar Node en la imagen de FastAPI.
+FROM node:24-bookworm-slim AS interfaz
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/index.html frontend/vite.config.js ./
+COPY frontend/src/ ./src/
+COPY frontend/public/ ./public/
+RUN npm run build
+
 FROM python:3.12-slim
 
 WORKDIR /app
@@ -13,7 +23,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt && python -m pip ch
 COPY src/*.py ./src/
 COPY api/*.py ./api/
 COPY docs/catalogo_corpus.json docs/banco_hcp_v1.json ./docs/
-COPY api/web/ ./api/web/
+COPY --from=interfaz /frontend/dist/ ./api/web/
 
 EXPOSE 8000
 

@@ -1,8 +1,10 @@
-// Vite reenvía /api a FastAPI. Solo se muestran mensajes públicos de la API.
+// En desarrollo Vite usa el proxy. En Docker FastAPI sirve la web y la API.
+const prefijo = import.meta.env?.PROD ? '' : '/api'
+
 async function pedir(ruta, opciones) {
   let respuesta
   try {
-    respuesta = await fetch('/api' + ruta, { cache: 'no-store', ...opciones })
+    respuesta = await fetch(prefijo + ruta, { cache: 'no-store', ...opciones })
   } catch (error) {
     if (error.name === 'AbortError') throw error
     throw new Error('No se pudo conectar con el servicio. Vuelve a intentarlo.')
