@@ -1,12 +1,15 @@
 """Verifica la integración de Chroma con documentos y modelos simulados."""
 
+import sys  # Simula las opciones de la consola.
 from unittest.mock import Mock  # Sustituye los clientes de Gemini y controla sus llamadas.
 
 import pytest  # Aísla los índices temporales y comprueba errores.
 from fastapi.testclient import TestClient  # Ejecuta solicitudes sin levantar Uvicorn.
+from google.genai.errors import ClientError  # Simula los códigos HTTP del proveedor.
 from langchain_core.documents import Document  # Representa páginas ficticias.
 from langchain_core.embeddings import Embeddings  # Define los métodos del cliente de prueba.
 from langchain_core.messages import AIMessage  # Simula la respuesta del chat.
+from langchain_google_genai._common import GoogleGenerativeAIError  # Reproduce el error de LangChain.
 
 from api.main import app  # Expone las rutas reales del servicio.
 from src import config, indice_pdf, rag_indexer, vectores_pdf  # Aísla los datos y la conexión.
@@ -67,6 +70,68 @@ def test_reanudar_carga(corpus, monkeypatch):
         vectores_pdf.cargar_vectores()
     assert vectores_pdf.preparar_vectores(False)["nuevos"] == 1
     assert simular.call_count == 3
+
+
+def fallo_gemini(codigo, detalle):
+    """Reproduce el encadenamiento de excepciones sin contactar con Gemini."""
+    error = GoogleGenerativeAIError("Texto privado de una solicitud")
+    error.__cause__ = ClientError(codigo, {"error": {"message": "Dato privado", "details": [detalle]}})
+    return error
+
+
+@pytest.mark.parametrize("codigo,detalle,motivo", [
+    (429, {"quotaId": "RequestsPerDay", "retryDelay": "5s"}, "diaria"),
+    (429, {"quotaValue": "0", "retryDelay": "3s"}, "cero"),
+    (429, {"retryDelay": "180s"}, "181 s"),
+    (429, {}, "cuota"),
+    (403, {}, "permisos"),
+    (400, {}, "inválida"),
+])
+def test_interrupcion_sin_exponer_datos(codigo, detalle, motivo, corpus, monkeypatch, capsys):
+    """Detiene la carga sin reintentar cuotas diarias ni mostrar el error original."""
+    cliente = rag_indexer.obtener_embeddings.return_value
+    enviar = Mock(side_effect=fallo_gemini(codigo, detalle))
+    monkeypatch.setattr(cliente, "embed_documents", enviar)
+    monkeypatch.setattr(sys, "argv", ["vectores_pdf", "--gemini"])
+    pausa = Mock()
+    monkeypatch.setattr(vectores_pdf, "sleep", pausa)
+    with pytest.raises(SystemExit) as salida:
+        vectores_pdf.main()
+    assert salida.value.code == 1
+    captura = capsys.readouterr()
+    assert "Guardados 0 de 2" in captura.out
+    assert f"HTTP {codigo}" in captura.err and motivo in captura.err
+    assert "privado" not in captura.err and "privado" not in captura.out
+    pausa.assert_not_called()
+    enviar.assert_called_once()
+
+
+def test_limite_temporal_reintenta_mismo_lote(corpus, monkeypatch):
+    """Reanuda tras la demora solicitada sin repetir vectores ya guardados."""
+    monkeypatch.setattr(vectores_pdf, "LOTE", 1)
+    cliente = rag_indexer.obtener_embeddings.return_value
+    temporal = fallo_gemini(429, {"retryDelay": "7.5s"})
+    enviar = Mock(side_effect=[[[0.0, 1.0]], temporal, [[1.0, 0.0]]])
+    monkeypatch.setattr(cliente, "embed_documents", enviar)
+    pausa = Mock()
+    monkeypatch.setattr(vectores_pdf, "sleep", pausa)
+    assert vectores_pdf.preparar_vectores(False)["total"] == 2
+    pausa.assert_called_once_with(9)
+    assert enviar.call_args_list[1] == enviar.call_args_list[2]
+    assert enviar.call_args_list[1] != enviar.call_args_list[0]
+    assert vectores_pdf.preparar_vectores(False)["nuevos"] == 0
+
+
+def test_reintento_acotado(monkeypatch):
+    """Corta la ejecución al segundo rechazo temporal del mismo lote."""
+    indice = Mock()
+    indice.add_documents.side_effect = fallo_gemini(429, {"quotaId": "RequestsPerMinute"})
+    pausa = Mock()
+    monkeypatch.setattr(vectores_pdf, "sleep", pausa)
+    with pytest.raises(GoogleGenerativeAIError):
+        vectores_pdf.guardar_lote(indice, {"unico": "Prueba"}, ["unico"])
+    pausa.assert_called_once_with(65)
+    assert indice.add_documents.call_count == 2
 
 
 def test_pregunta_en_espanol_y_fuente_en_ingles(corpus, monkeypatch):

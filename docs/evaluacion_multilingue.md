@@ -23,7 +23,7 @@ flowchart TD
     G --> R[Respuesta en español y citas]
 ```
 
-La carga de vectores reutiliza el texto extraído por página con fragmentos de hasta 1.700 caracteres y hasta 220 de solapamiento. El identificador de Chroma depende del contenido y los metadatos. Si un lote falla, el siguiente intento reutiliza los lotes terminados. El servicio comprueba los identificadores contra SQLite antes de cada búsqueda vectorial. La configuración de desarrollo conserva el índice de fichas de Gate 3 por separado.
+La carga de vectores reutiliza el texto extraído por página con fragmentos de hasta 1.700 caracteres y hasta 220 de solapamiento. El identificador de Chroma depende del contenido y los metadatos. La consola indica cuántos fragmentos coinciden con el índice al empezar. Guarda lotes de 12 para reducir el trabajo que se repite tras una interrupción. Si Gemini responde HTTP 429 con una demora breve o un límite por minuto, espera y reintenta una sola vez ese lote. Si identifica una cuota diaria, una cuota de cero o una espera superior a 90 segundos, se detiene. Consulta los [límites del proyecto en AI Studio](https://aistudio.google.com/rate-limit) antes de reanudar con el mismo comando. La consola omite la respuesta original del proveedor para proteger los datos. El servicio comprueba los identificadores contra SQLite antes de cada búsqueda vectorial. La configuración de desarrollo conserva el índice de fichas de Gate 3 por separado.
 
 ## Cómo repetir la medición
 
