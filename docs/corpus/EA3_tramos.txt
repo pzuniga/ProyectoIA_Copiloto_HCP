@@ -1,0 +1,6 @@
+Conciliación de tramos de transporte del cobre
+Síntesis | Alcance 3 | Industria del cobre (2024) | anexo III, tabla 20 | PDF 49
+
+El transporte previo al proveedor directo puede estar incluido en los bienes comprados de categoría 1. Los vehículos propios o controlados por la empresa declarante requieren revisar sus consumos en los alcances 1 o 2. Separar los tramos ayuda a detectar solapamientos antes de integrar datos de HCP.
+
+¿El transporte ya forma parte del dato comunicado por el proveedor?

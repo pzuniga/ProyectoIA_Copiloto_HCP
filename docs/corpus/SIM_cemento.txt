@@ -1,0 +1,4 @@
+Caso simulado | Cemento para construcción
+Ejercicio ficticio de Skillnest. Los antecedentes corresponden solo a este caso.
+
+Cementos Ladera, de Chile, vende cemento en sacos de 25 kg. Su cliente pide una ficha por tonelada a la salida de fábrica. La planta conserva registros mensuales de producción y energía. El transporte de entrada figura en guías de despacho y la entrega a obra se contrata aparte. Falta confirmar la regla de categoría, el período, la inclusión del saco y si se solicita cubrir la instalación.

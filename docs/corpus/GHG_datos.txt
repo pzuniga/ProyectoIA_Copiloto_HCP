@@ -1,0 +1,6 @@
+Revisión de datos del inventario
+Síntesis | GHG Protocol Product Standard | cap. 8, secciones 8.2 y 8.3 | PDF 49-51
+
+Para evaluar si un registro sirve al inventario se revisan su correspondencia con la tecnología, el lugar y el período, junto con su integridad y fiabilidad. La mejora de datos puede priorizar procesos que condicionan el resultado.
+
+¿Qué diferencia existe entre los datos disponibles y las condiciones reales de producción?

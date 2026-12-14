@@ -1,0 +1,6 @@
+Datos primarios y secundarios de proveedores
+Síntesis | PACT Methodology v3.0 | 4.1, tablas 9 y 10 | PDF 60-62
+
+PACT prioriza registros primarios de actividad y datos de emisiones específicos del proveedor cuando están disponibles y son adecuados. Al recurrir a datos secundarios interesa distinguir una media sectorial de un dato medido para el producto estudiado.
+
+¿Qué proveedor puede identificar el producto, la planta, el período y el origen del dato?

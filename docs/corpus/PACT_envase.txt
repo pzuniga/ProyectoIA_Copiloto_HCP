@@ -1,0 +1,6 @@
+Unidad declarada y envase
+Síntesis | PACT Methodology v3.0 | 3.2.4, recuadro 3 y tabla 4 | PDF 27-28
+
+En PACT, la cantidad de producto declarada excluye el peso del envase. La metodología recomienda considerar las emisiones del embalaje en la huella. Para una unidad expresada en litros se comunica también la información de masa correspondiente.
+
+¿Se conoce la masa neta del contenido y la composición del envase por separado?

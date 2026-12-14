@@ -1,0 +1,6 @@
+Unidad declarada de servicios prestados a la minería en Chile
+Síntesis | HuellaChile | Guía HCP de proveedores mineros v1.0 (2026) | cap. 4, tabla 4 | PDF 30-33
+
+Para el módulo de HuellaChile de proveedores mineros se define una unidad declarada. Ejemplos de servicios son una hora de mantención ejecutada, un menú entregado en faena, una muestra analizada o un pasajero·km. El contrato permite precisar la prestación, sus condiciones y cómo contar unidades completadas.
+
+¿Qué servicio recibe el cliente y con qué registro acredita la cantidad ejecutada?

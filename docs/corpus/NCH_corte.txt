@@ -1,0 +1,6 @@
+Límites del sistema y criterios de corte
+Síntesis | NCh-ISO 14067:2019 | 6.3.4.1 y 6.3.4.3 | PDF 30-31
+
+El punto de partida incluye los procesos y flujos atribuibles al producto. Cada exclusión requiere un criterio coherente, una justificación y una evaluación de su efecto. Un dato ausente constituye una brecha que debe investigarse. El umbral usado en verificación tiene otra finalidad.
+
+¿Qué flujo se propone omitir y qué evidencia respalda su escasa incidencia?

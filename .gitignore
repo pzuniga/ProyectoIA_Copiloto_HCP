@@ -1,0 +1,25 @@
+# Secretos
+.env
+.env.*
+!.env.example
+credenciales.json
+*.pem
+*.key
+
+# Entorno y cachés
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.vscode/
+.idea/
+Thumbs.db
+
+# Datos locales y registros de ejecución
+chroma_db/
+logs/
+*.log
+Docs/Normas_manuales_guias/
+docs/Normas_manuales_guias/

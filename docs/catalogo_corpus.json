@@ -1,0 +1,395 @@
+{
+  "version": "2.0",
+  "fuentes": [
+    {
+      "id": "GHG",
+      "titulo": "GHG Protocol Product Life Cycle Accounting and Reporting Standard",
+      "ambito": "Marco general",
+      "corto": "GHG Protocol Product Standard",
+      "archivo": "Product-Life-Cycle-Accounting-Reporting-Standard_041613.pdf",
+      "paginas": 148,
+      "uso": "Marco de producto complementario"
+    },
+    {
+      "id": "MAN",
+      "titulo": "Manual del Usuario, Proveedor de la minería (HuellaChile, v1.0, 16/12/2024)",
+      "ambito": "Plataforma para proveedores mineros",
+      "corto": "HuellaChile | Manual de proveedor minero v1.0 (2024)",
+      "archivo": "01_Manual-Usuario-Proveedor_revHuellaChile_20241216.pdf",
+      "paginas": 57,
+      "uso": "Operación del módulo de proveedores de la minería"
+    },
+    {
+      "id": "CON",
+      "titulo": "Guía Sectorial de Contabilidad de la Huella de Carbono de Productos de la Construcción",
+      "ambito": "Construcción",
+      "corto": "HuellaChile | Guía sectorial HCP de construcción",
+      "archivo": "Guia-MRV-Huella-de-Carbono-Productos-y-Servicios-Construccion.pdf",
+      "paginas": 123,
+      "uso": "Principal para productos de construcción"
+    },
+    {
+      "id": "MIN",
+      "titulo": "Guía de recomendaciones metodológicas y lineamientos técnicos para el MRV de la HCP de proveedores de la minería en Chile (v1.0, 18/02/2026)",
+      "ambito": "Proveedores de la minería en Chile",
+      "corto": "HuellaChile | Guía HCP de proveedores mineros v1.0 (2026)",
+      "archivo": "Guia-MRV-Huella-de-Carbono-Productos-y-Servicios-Mineria-18022026(1).pdf",
+      "paginas": 119,
+      "uso": "Principal para proveedores mineros"
+    },
+    {
+      "id": "VER",
+      "titulo": "Guía para verificadores del Sistema de Certificación Voluntaria, Programa HuellaChile (v1, marzo de 2025)",
+      "ambito": "Verificación y evidencia",
+      "corto": "HuellaChile | Guía para verificadores v1 (2025)",
+      "archivo": "Guia-verificadores-Sistema-de-Certificacion-Voluntaria(1).pdf",
+      "paginas": 29,
+      "uso": "Evidencia y verificación"
+    },
+    {
+      "id": "NCH",
+      "titulo": "NCh-ISO 14067:2019",
+      "ambito": "Norma de producto",
+      "corto": "NCh-ISO 14067:2019",
+      "archivo": "NCh-ISO 14067_2019(4).pdf",
+      "paginas": 68,
+      "uso": "Base metodológica de HCP"
+    },
+    {
+      "id": "PACT",
+      "titulo": "PACT Methodology v3.0",
+      "ambito": "Intercambio de datos de producto de la cuna a la puerta",
+      "corto": "PACT Methodology v3.0",
+      "archivo": "pact-methodology-v3.0.pdf",
+      "paginas": 98,
+      "uso": "Intercambio de datos a solicitud"
+    },
+    {
+      "id": "EA3",
+      "titulo": "Guía metodológica para la medición y reporte de las emisiones de alcance 3 en la industria del cobre (diciembre de 2024)",
+      "corto": "Alcance 3 | Industria del cobre (2024)",
+      "archivo": "Guia_metodologica_EA3_ES.pdf",
+      "paginas": 57,
+      "ambito": "Inventario organizacional de la empresa del cobre que reporta",
+      "uso": "Complemento para el alcance 3 de la empresa del cobre"
+    }
+  ],
+  "fichas": [
+    {
+      "archivo": "NCH_objetivo.txt",
+      "id": "NCH",
+      "seccion": "6.3.1",
+      "paginas": "28",
+      "etapas": "F01",
+      "titulo": "Objetivo de un estudio de HCP"
+    },
+    {
+      "archivo": "NCH_alcance.txt",
+      "id": "NCH",
+      "seccion": "6.3.2",
+      "paginas": "28-29",
+      "etapas": "F02 F04",
+      "titulo": "Descripción del alcance"
+    },
+    {
+      "archivo": "NCH_unidad.txt",
+      "id": "NCH",
+      "seccion": "6.3.3",
+      "paginas": "29-30",
+      "etapas": "F03",
+      "titulo": "Unidad funcional, unidad declarada y flujo de referencia"
+    },
+    {
+      "archivo": "NCH_corte.txt",
+      "id": "NCH",
+      "seccion": "6.3.4.1 y 6.3.4.3",
+      "paginas": "30-31",
+      "etapas": "F04",
+      "titulo": "Límites del sistema y criterios de corte"
+    },
+    {
+      "archivo": "NCH_calidad.txt",
+      "id": "NCH",
+      "seccion": "6.3.5",
+      "paginas": "31-32",
+      "etapas": "F05",
+      "titulo": "Calidad de los datos de actividad"
+    },
+    {
+      "archivo": "GHG_producto.txt",
+      "id": "GHG",
+      "seccion": "cap. 6, secciones 6.1 a 6.3",
+      "paginas": "29-31",
+      "etapas": "F02 F03",
+      "titulo": "Producto final o intermedio y unidad de análisis"
+    },
+    {
+      "archivo": "GHG_frontera.txt",
+      "id": "GHG",
+      "seccion": "cap. 7, sección 7.2",
+      "paginas": "38",
+      "etapas": "F04",
+      "titulo": "Alcance para un producto final"
+    },
+    {
+      "archivo": "GHG_mapa.txt",
+      "id": "GHG",
+      "seccion": "cap. 7, secciones 7.1 y 7.2",
+      "paginas": "35-37",
+      "etapas": "F04 F05",
+      "titulo": "Mapa de procesos del ciclo de vida"
+    },
+    {
+      "archivo": "GHG_datos.txt",
+      "id": "GHG",
+      "seccion": "cap. 8, secciones 8.2 y 8.3",
+      "paginas": "49-51",
+      "etapas": "F05",
+      "titulo": "Revisión de datos del inventario"
+    },
+    {
+      "archivo": "PACT_limites.txt",
+      "id": "PACT",
+      "seccion": "3.2.3 y figura 5",
+      "paginas": "25-26",
+      "etapas": "F04",
+      "titulo": "Intercambio de huellas de la cuna a la puerta"
+    },
+    {
+      "archivo": "PACT_envase.txt",
+      "id": "PACT",
+      "seccion": "3.2.4, recuadro 3 y tabla 4",
+      "paginas": "27-28",
+      "etapas": "F02 F03",
+      "titulo": "Unidad declarada y envase"
+    },
+    {
+      "archivo": "PACT_proveedores.txt",
+      "id": "PACT",
+      "seccion": "4.1, tablas 9 y 10",
+      "paginas": "60-62",
+      "etapas": "F05",
+      "titulo": "Datos primarios y secundarios de proveedores"
+    },
+    {
+      "archivo": "CON_reglas.txt",
+      "id": "CON",
+      "seccion": "1.3.1",
+      "paginas": "12-13",
+      "etapas": "F02 F03",
+      "titulo": "Reglas de categoría de producto en construcción"
+    },
+    {
+      "archivo": "CON_modulos.txt",
+      "id": "CON",
+      "seccion": "1.6.2, figura 2",
+      "paginas": "18",
+      "etapas": "F04",
+      "titulo": "Módulos A1 a A3 y extensión hasta A5"
+    },
+    {
+      "archivo": "CON_unidad.txt",
+      "id": "CON",
+      "seccion": "1.6.3 y tabla 4",
+      "paginas": "18-20",
+      "etapas": "F03",
+      "titulo": "Cantidad comercial y desempeño en obra"
+    },
+    {
+      "archivo": "MIN_producto.txt",
+      "id": "MIN",
+      "seccion": "cap. 4",
+      "paginas": "22-24",
+      "etapas": "F01 F02",
+      "titulo": "Objetivo y alcance geográfico del suministro minero"
+    },
+    {
+      "archivo": "MIN_entrega.txt",
+      "id": "MIN",
+      "seccion": "cap. 4, tabla 3",
+      "paginas": "25-26",
+      "etapas": "F04",
+      "titulo": "HuellaChile para minería y punto de entrega"
+    },
+    {
+      "archivo": "MIN_unidad.txt",
+      "id": "MIN",
+      "seccion": "cap. 4, tabla 4",
+      "paginas": "30-31",
+      "etapas": "F03",
+      "titulo": "Unidad declarada para insumos mineros"
+    },
+    {
+      "archivo": "MAN_generales.txt",
+      "id": "MAN",
+      "seccion": "2.1",
+      "paginas": "13-14",
+      "etapas": "F02 F03 F05",
+      "titulo": "Datos generales de HuellaChile"
+    },
+    {
+      "archivo": "MAN_entradas.txt",
+      "id": "MAN",
+      "seccion": "2.2.1 y 2.2.2",
+      "paginas": "15-16",
+      "etapas": "F05",
+      "titulo": "Caracterización de procesos en HuellaChile"
+    },
+    {
+      "archivo": "VER_alcance.txt",
+      "id": "VER",
+      "seccion": "4.2.5 y 4.2.6",
+      "paginas": "15",
+      "etapas": "F04 F05",
+      "titulo": "Alcance de la verificación y materialidad"
+    },
+    {
+      "archivo": "VER_respaldo.txt",
+      "id": "VER",
+      "seccion": "5.1 a 5.3",
+      "paginas": "19-21",
+      "etapas": "F05",
+      "titulo": "Trazabilidad y respaldo documental"
+    },
+    {
+      "archivo": "SIM_jugo.txt",
+      "id": "SIM",
+      "etapas": "F01 F02 F03 F04",
+      "titulo": "Caso simulado | Jugo de manzana"
+    },
+    {
+      "archivo": "SIM_cemento.txt",
+      "id": "SIM",
+      "etapas": "F02 F03 F04 F05",
+      "titulo": "Caso simulado | Cemento para construcción"
+    },
+    {
+      "archivo": "SIM_cal.txt",
+      "id": "SIM",
+      "etapas": "F02 F03 F04 F05",
+      "titulo": "Caso simulado | Cal viva para minería"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_servicio.txt",
+      "seccion": "cap. 4, tabla 4",
+      "paginas": "30-33",
+      "etapas": "F02 F03",
+      "titulo": "Unidad declarada de servicios prestados a la minería en Chile"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_periodo.txt",
+      "seccion": "cap. 5, tabla 5",
+      "paginas": "34-35",
+      "etapas": "F04 F05",
+      "titulo": "Período representativo del producto o servicio"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_procesos.txt",
+      "seccion": "cap. 4, figura 4",
+      "paginas": "27-28",
+      "etapas": "F02 F04",
+      "titulo": "Procesos unitarios, producto principal, intermedios y coproductos"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_respaldos.txt",
+      "seccion": "5.1.1",
+      "paginas": "36-37",
+      "etapas": "F05",
+      "titulo": "Plan de levantamiento de datos para bienes y servicios"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_responsables.txt",
+      "seccion": "5.1.1, tabla 7",
+      "paginas": "38",
+      "etapas": "F05",
+      "titulo": "Responsables de datos en una empresa chilena proveedora de minería"
+    },
+    {
+      "id": "MIN",
+      "archivo": "MIN_cliente.txt",
+      "seccion": "7.4",
+      "paginas": "99-101",
+      "etapas": "F01 F05",
+      "titulo": "Solicitud de HCP de un cliente minero para su alcance 3"
+    },
+    {
+      "id": "CON",
+      "archivo": "CON_declarada.txt",
+      "seccion": "1.6.3, tabla 4",
+      "paginas": "19-20",
+      "etapas": "F02 F03",
+      "titulo": "Unidad declarada de materiales para HuellaChile"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_compras.txt",
+      "seccion": "cap. 3, categoría 1 y tabla 5",
+      "paginas": "24-25",
+      "etapas": "F01 F02",
+      "titulo": "Compras de bienes y servicios para una empresa del cobre"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_mantencion.txt",
+      "seccion": "cap. 3, tabla 6",
+      "paginas": "26",
+      "etapas": "F02 F04 F05",
+      "titulo": "Mantención por terceros en faena y combustible aportado por el cliente"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_proveedor.txt",
+      "seccion": "cap. 3, tabla 7",
+      "paginas": "27-28",
+      "etapas": "F01 F05",
+      "titulo": "Datos específicos del proveedor y método híbrido"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_transporte.txt",
+      "seccion": "cap. 3, figura 10",
+      "paginas": "31-32",
+      "etapas": "F04 F05",
+      "titulo": "Flete y distribución en las categorías 4 y 9 del cliente"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_tramos.txt",
+      "seccion": "anexo III, tabla 20",
+      "paginas": "49",
+      "etapas": "F04 F05",
+      "titulo": "Conciliación de tramos de transporte del cobre"
+    },
+    {
+      "id": "EA3",
+      "archivo": "EA3_maquila.txt",
+      "seccion": "anexo IV, 4.3",
+      "paginas": "52-53",
+      "etapas": "F02 F04",
+      "titulo": "Maquila de cobre como servicio de transformación"
+    },
+    {
+      "archivo": "SIM_mantencion.txt",
+      "id": "SIM",
+      "etapas": "F01 F02 F03 F04 F05",
+      "titulo": "Caso simulado | Mantención en Antofagasta"
+    },
+    {
+      "archivo": "SIM_alimentacion.txt",
+      "id": "SIM",
+      "etapas": "F02 F03 F04 F05",
+      "titulo": "Caso simulado | Alimentación en Atacama"
+    },
+    {
+      "archivo": "SIM_servicio.txt",
+      "id": "SIM",
+      "etapas": "F01 F02 F03 F04 F05",
+      "titulo": "Caso simulado | Lavandería en Valparaíso"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Alcance para un producto final
+Síntesis | GHG Protocol Product Standard | cap. 7, sección 7.2 | PDF 38
+
+El GHG Protocol Product Standard exige cubrir de la cuna a la tumba para productos finales. Un análisis que termina en fábrica deja pendientes etapas posteriores. En productos intermedios importa determinar si se conoce la función del producto final y justificar el límite elegido.
+
+¿La frontera solicitada permite cubrir el ciclo requerido por este marco?

@@ -1,0 +1,6 @@
+Responsables de datos en una empresa chilena proveedora de minería
+Síntesis | HuellaChile | Guía HCP de proveedores mineros v1.0 (2026) | 5.1.1, tabla 7 | PDF 38
+
+Operaciones aporta consumos y volúmenes de producción. Mantención registra lubricantes y repuestos. Abastecimiento identifica insumos y proveedores. Logística documenta fletes, distancias y medios de transporte. Finanzas puede contrastar facturas y Sustentabilidad coordinar la revisión.
+
+¿Quién conserva el respaldo de cada dato y quién puede revisarlo?

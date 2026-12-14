@@ -1,0 +1,6 @@
+Trazabilidad y respaldo documental
+Síntesis | HuellaChile | Guía para verificadores v1 (2025) | 5.1 a 5.3 | PDF 19-21
+
+La planificación de la verificación considera el riesgo de error, la calidad y origen de la información, los supuestos y los controles. Un riesgo mayor puede requerir evidencia adicional. Para preparar el inventario es útil enlazar cada dato a su registro original, responsable, período y revisión.
+
+¿Se puede rastrear el consumo informado hasta una medición o documento de respaldo?

@@ -1,0 +1,4 @@
+Caso simulado | Mantención en Antofagasta
+Caso ficticio de entrenamiento para Chile.
+
+Taller Pampa SpA realiza mantención de bombas en una faena de cobre. El cliente pide la HCP del servicio para su alcance 3. En 2025 la empresa registró 820 horas de intervención y 95 de traslado. La minera entrega diésel y Taller Pampa compra filtros y lubricantes. La orden de trabajo detalla horas por equipo. Faltan los vales de combustible y la definición contractual de hora ejecutada.

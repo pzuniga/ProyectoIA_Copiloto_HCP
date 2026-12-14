@@ -1,0 +1,6 @@
+Caracterización de procesos en HuellaChile
+Síntesis | HuellaChile | Manual de proveedor minero v1.0 (2024) | 2.2.1 y 2.2.2 | PDF 15-16
+
+Para preparar los datos del módulo de proveedores mineros resulta práctico asignar un nombre reconocible a cada proceso y reunir sus consumos de energía y materiales, con la logística de transporte asociada cuando corresponda.
+
+¿Qué registro respalda cada entrada y a qué proceso de la plataforma corresponde?

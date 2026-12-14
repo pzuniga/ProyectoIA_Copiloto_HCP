@@ -1,0 +1,6 @@
+Unidad declarada de materiales para HuellaChile
+Síntesis | HuellaChile | Guía sectorial HCP de construcción | 1.6.3, tabla 4 | PDF 19-20
+
+La guía de construcción indica definir una unidad declarada para la cuantificación, reporte y reconocimiento en el programa. Ejemplos son 1 m³ de hormigón con clase resistente y punto de entrega, o 1 tonelada de cemento gris a la salida de planta. La regla de categoría de producto permite precisar la especificación.
+
+¿Qué tipo de material, regla de categoría y condición de entrega corresponden?

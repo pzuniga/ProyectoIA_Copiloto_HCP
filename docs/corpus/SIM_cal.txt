@@ -1,0 +1,4 @@
+Caso simulado | Cal viva para minería
+Ejercicio ficticio de Skillnest. Los antecedentes corresponden solo a este caso.
+
+Cal del Valle, de Chile, despacha cal viva empacada a una faena minera. El contrato termina en la bodega del cliente. La empresa desea preparar el módulo de proveedores de HuellaChile para 2025. Dispone de toneladas producidas, facturas de energía y guías de despacho. Faltan la distancia por ruta, el tipo de vehículo y el respaldo de las entregas. El área logística propone excluir el transporte invocando la materialidad de verificación.

@@ -1,0 +1,6 @@
+Objetivo de un estudio de HCP
+Síntesis | NCh-ISO 14067:2019 | 6.3.1 | PDF 28
+
+El objetivo identifica qué decisión apoyará el estudio, por qué se realiza, quién recibirá el resultado y cómo se prevé comunicarlo. La función física del producto se documenta aparte.
+
+¿Quién usará el resultado y para qué decisión concreta?

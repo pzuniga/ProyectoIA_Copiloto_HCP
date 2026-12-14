@@ -1,0 +1,6 @@
+Datos generales de HuellaChile
+Síntesis | HuellaChile | Manual de proveedor minero v1.0 (2024) | 2.1 | PDF 13-14
+
+El manual de la plataforma para proveedores mineros describe el nombre del producto o servicio, el año de los datos, el tipo, la unidad declarada y la cantidad producida en el período. Una descripción adicional ayuda a interpretar la unidad. La producción anual y la unidad de referencia son campos diferentes.
+
+¿La producción del año está expresada en la misma unidad elegida para el producto?

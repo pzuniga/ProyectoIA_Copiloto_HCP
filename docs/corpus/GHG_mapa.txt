@@ -1,0 +1,6 @@
+Mapa de procesos del ciclo de vida
+Síntesis | GHG Protocol Product Standard | cap. 7, secciones 7.1 y 7.2 | PDF 35-37
+
+El mapa relaciona las etapas con los procesos atribuibles, el recorrido del producto y las exclusiones. Materiales, envases, servicios y energía pueden intervenir en distintas etapas. El detalle del mapa interno sirve de base para solicitar datos por proceso.
+
+¿Qué materiales, energía y servicios entran en cada operación y qué sale de ella?

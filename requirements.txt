@@ -1,0 +1,16 @@
+# RAG y Gemini
+langchain-core==1.9.3            # Plantillas de mensajes y cadenas de procesamiento.
+langchain-text-splitters==1.2.0  # División de documentos en fragmentos.
+langchain-google-genai==4.6.0    # Clientes de chat y embeddings de Gemini.
+langchain-chroma==1.2.0          # Integración de Chroma con LangChain.
+chromadb==1.5.9                  # Almacenamiento y búsqueda de vectores.
+
+# API y configuración
+fastapi==0.166.0                 # Rutas y documentación de la API.
+uvicorn[standard]==0.56.0        # Servidor que ejecuta la API.
+pydantic==2.14.4                 # Validación de entradas y respuestas.
+python-dotenv==1.2.4             # Lectura de la configuración local desde .env.
+
+# Pruebas locales
+pytest==9.2.0                    # Ejecución de pruebas automatizadas.
+httpx==0.29.0                    # Solicitudes HTTP en las pruebas de la API.

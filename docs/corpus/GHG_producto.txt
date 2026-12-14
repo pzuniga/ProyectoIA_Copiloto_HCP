@@ -1,0 +1,6 @@
+Producto final o intermedio y unidad de análisis
+Síntesis | GHG Protocol Product Standard | cap. 6, secciones 6.1 a 6.3 | PDF 29-31
+
+El primer paso es identificar el producto, su uso y el flujo de referencia. Para un producto final, la unidad de análisis describe la función prestada. Para un insumo intermedio cuyo uso final se desconoce, puede utilizarse una cantidad física como referencia.
+
+¿El comprador utiliza el producto directamente o lo transforma en otro bien?

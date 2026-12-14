@@ -1,0 +1,4 @@
+Caso simulado | Jugo de manzana
+Ejercicio ficticio de Skillnest. Los antecedentes corresponden solo a este caso.
+
+Manzano Azul, de Curicó, vende jugo de manzana listo para consumo en botellas de 1 L. El equipo de compras quiere identificar datos faltantes desde el cultivo hasta la salida de planta en 2025. La solicitud menciona una HCP parcial según NCh-ISO 14067. Faltan la masa neta por litro, la composición del envase, el origen de la fruta y los destinos del orujo. El comprador también pregunta si ese límite basta para el GHG Protocol Product Standard.

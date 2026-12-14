@@ -1,0 +1,6 @@
+Plan de levantamiento de datos para bienes y servicios
+Síntesis | HuellaChile | Guía HCP de proveedores mineros v1.0 (2026) | 5.1.1 | PDF 36-37
+
+En cada proceso se identifican materiales, energía, transporte y otros insumos, junto con productos, residuos y emisiones. Facturas, boletas, órdenes de compra, guías de despacho o registros internos permiten respaldar cantidades. Conviene distinguir mediciones propias de datos externos y estimaciones.
+
+¿Qué cantidad y unidad acredita cada respaldo, en qué período y para qué proceso?

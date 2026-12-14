@@ -1,0 +1,6 @@
+Calidad de los datos de actividad
+Síntesis | NCh-ISO 14067:2019 | 6.3.5 | PDF 31-32
+
+La revisión de calidad considera la cobertura temporal, geográfica y tecnológica de cada dato y su precisión, integridad y representatividad. Para los procesos bajo control, interesa identificar los registros específicos del sitio y las brechas de información.
+
+¿Qué parte de la producción cubre cada registro y de qué instalación proviene?

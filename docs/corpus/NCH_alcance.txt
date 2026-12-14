@@ -1,0 +1,6 @@
+Descripción del alcance
+Síntesis | NCh-ISO 14067:2019 | 6.3.2 | PDF 28-29
+
+La definición de alcance vincula el propósito del estudio con el sistema de producto, sus funciones, la referencia cuantitativa, las fronteras y las limitaciones. Si aparece información que cambia el alcance, conviene dejar registrada la modificación y su fundamento.
+
+¿Qué producto, instalaciones, período y procesos abarca el estudio?

@@ -1,0 +1,4 @@
+Caso simulado | Lavandería en Valparaíso
+Caso ficticio de entrenamiento para Chile.
+
+Lavandería Puerto Claro presta servicios a hoteles de la Región de Valparaíso. Solicitan una HCP por kilogramo de ropa limpia entregada en 2025. La empresa registra peso de recepción, consumos de energía y detergentes y kilómetros de reparto. Falta confirmar el peso a la salida, la humedad de referencia y la existencia de una guía aplicable al servicio.

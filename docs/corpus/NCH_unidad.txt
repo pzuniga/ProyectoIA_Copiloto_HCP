@@ -1,0 +1,6 @@
+Unidad funcional, unidad declarada y flujo de referencia
+Síntesis | NCh-ISO 14067:2019 | 6.3.3 | PDF 29-30
+
+La unidad funcional expresa un desempeño medible. La unidad declarada se reserva para una HCP parcial. Si se adoptan reglas de categoría de producto (HCP-RCP), la unidad se ajusta a esas reglas. El flujo de referencia especifica cuánto producto se requiere para satisfacer la unidad seleccionada.
+
+¿Qué prestación o cantidad se estudia y qué flujo la satisface?
