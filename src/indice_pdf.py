@@ -122,6 +122,10 @@ def buscar_pdf(pregunta: str, k: int) -> list[Document]:
     """Busca palabras completas, ignora tildes y devuelve fragmentos con su página."""
     palabras = re.findall(r"[^\W_]+", pregunta.casefold())
     terminos = dict.fromkeys(p for p in palabras if len(p) >= 3 and p not in COMUNES)
+    # FTS5 puntúa la frase completa sin buscar números sueltos en todas las páginas.
+    for nombre, numero in zip(palabras, palabras[1:]):
+        if nombre in {"categoría", "categoria"} and numero.isdecimal():
+            terminos[f"{nombre} {numero}"] = None
     if not terminos:
         return []
     expresion = " OR ".join(f'"{p}"' for p in terminos)

@@ -43,6 +43,19 @@ def test_reindexar_y_conservar_ultimo_indice(entorno, tmp_path):
     assert resultado.metadata["fuente"] == "guia.pdf"
 
 
+@pytest.mark.parametrize("consulta", ["categoría 3", "Categoria 3", "CATEGORÍA 12"])
+def test_categoria_numerada(entorno, consulta):
+    """Distingue números de categoría aunque el resto del texto sea idéntico."""
+    numero = consulta.split()[-1]
+    indice_pdf.leer_paginas.return_value = [
+        (1, "Métodos para la categoría 1."),
+        (2, f"Métodos para la categoría {numero}."),
+    ]
+    indice_pdf.indexar_pdf()
+    primero, = indice_pdf.buscar_pdf(consulta, 1)
+    assert primero.metadata["paginas"] == "2"
+
+
 def test_interfaz_e_indice_faltante(entorno):
     """Entrega los recursos web y distingue un índice pendiente de una búsqueda vacía."""
     with TestClient(app) as cliente:
