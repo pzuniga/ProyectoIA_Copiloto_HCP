@@ -4,6 +4,11 @@
 
 Esta rama permite consultar ocho PDF sobre huella de carbono de producto y revisar la página que respalda cada resultado. La [entrega de Gate 3](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main), con las 41 fichas, el video y las evidencias R1 a R13, se conserva en `main`.
 
+## Validaciones de desarrollo
+
+- [Etapa 8. Interfaz y consultas sobre los PDF](docs/validacion_etapa_8.md)
+- [Etapa 9. Docker y persistencia del índice](docs/validacion_etapa_9.md)
+
 ## Preparar los documentos
 
 Crea la carpeta `datos/pdf` en la raíz del proyecto. Copia allí una versión autorizada de cada PDF de la lista `fuentes` del [catálogo](docs/catalogo_corpus.json). Se aceptan nombres con o sin el sufijo de descarga, como `(1)`. El indexador comprueba el nombre y la cantidad de páginas. Si faltan archivos o se repite alguno de los ocho, conserva el último índice válido.
