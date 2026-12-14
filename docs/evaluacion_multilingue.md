@@ -106,7 +106,7 @@ Chroma recuperó todas las páginas de referencia en 18 preguntas, parte de ella
 | NCH-01 | `NCH:29:2`, posición 2 | Coincide la página, pero faltan los dos fragmentos normativos de referencia. MIN:117:2 y CON:4:1 sí aportan definiciones alternativas. |
 | EA3-02 | Falta `EA3:31` | La página 27 trata la categoría 1. Aplicar su método de gasto a la categoría 3 sería incorrecto. Comprobar si el sistema reconoce la falta de evidencia. |
 
-Los cuatro aciertos en fuentes en inglés corresponden a dos documentos. Ese resultado no permite generalizar a otras consultas. Se mantienen las etiquetas originales para que el resultado sea comparable. El próximo ensayo debe revisar las respuestas en español y sus citas. Se conserva SQLite para la búsqueda local y se propone Chroma para el modo con Gemini.
+Los cuatro aciertos en fuentes en inglés corresponden a dos documentos. Ese resultado no permite generalizar a otras consultas. Se mantienen las etiquetas originales para que el resultado sea comparable. La [etapa 11.3](validacion_etapa_11_3.md) revisa seis respuestas en español y sus citas con k = 3. Se conserva SQLite para la búsqueda local y se propone Chroma para el modo con Gemini.
 
 ## Evidencia para Gate 3
 
