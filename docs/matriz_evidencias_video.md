@@ -2,7 +2,7 @@
 
 **Revisión interna de develop: 13 requisitos con evidencia.** El dictamen se refiere a la evidencia disponible en esta rama. La evaluación final corresponde al curso.
 
-[Reproducir video](demo_gate3_mejorado_v3.mp4) · [Guion y narración](guion_gate3_mejorado.md) · [Matriz técnica](revision_obligatorios.md) · [Entrega de main](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main)
+[Reproducir video](demo_gate3_mejorado_v3.mp4) · [Guion y narración](guion_gate3_mejorado.md) · [Matriz técnica](revision_obligatorios.md) · [Entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e)
 
 La marca de tiempo indica cuándo se activa la tarjeta. La barra conserva el estado hasta comenzar la contraportada. El visto bueno suma un requisito al contador. El punto gris indica que la explicación aparecerá más adelante.
 
@@ -27,4 +27,4 @@ La marca de tiempo indica cuándo se activa la tarjeta. La barra conserva el est
 - **Recuperación.** El [banco](banco_hcp_v1.json) tiene 20 preguntas y 21 referencias. Se promedia la fracción de páginas esperadas recuperadas por pregunta en cuatro posiciones. SQLite obtuvo 52,5 % en la [línea base](validacion_etapa_10_1.md) y 57,5 % después del [ajuste de categorías](continuidad_gate3.md). El 92,5 % corresponde al [ensayo previo de Chroma](evaluacion_multilingue.md).
 - **Generación.** En la [serie previa de diez consultas](cierre_gate3_mejorado.md) con tres pasajes hubo ocho salidas con numeración válida, un rechazo por citas y una abstención. La numeración no acredita la fidelidad del contenido.
 - **Consulta demostrada.** El ejemplo de cemento en la interfaz usó SQLite con tres pasajes, Gemini 3.5 Flash-Lite y el prompt v5. Duró 1,656 s y consumió 2.006 tokens (1.967 de entrada y 39 de salida), con USD 0,0006876 de chat estimado. El ensayo de recuperación y la serie de diez consultas se analizaron por separado.
-- **Alcance.** Los registros originales se conservan fuera de Git. Se transcribieron campos seleccionados del ejemplo y del bloqueo. Los ocho PDF autorizados se aportan localmente. La entrega original mantiene sus fichas y video en main.
+- **Alcance.** Los registros originales se conservan fuera de Git. Se transcribieron campos seleccionados del ejemplo y del bloqueo. Los ocho PDF autorizados se aportan localmente. El commit `6942299` conserva las fichas y el video de la entrega original.

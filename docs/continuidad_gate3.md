@@ -1,6 +1,6 @@
 # Continuidad del Copiloto HCP (14 de diciembre de 2026)
 
-Trabajar en la carpeta ProyectoIA_CopilotoHCP de 000_ProyectoIA_Skillnest. La nota CONTEXTO_GATE3.md de la carpeta superior corresponde a la planificación inicial. La implementación ya existe. Conservar la entrega original en main (6942299) y continuar las mejoras en develop (aplicación verificada en 4e16286).
+Trabajar en la carpeta ProyectoIA_CopilotoHCP de 000_ProyectoIA_Skillnest. La nota CONTEXTO_GATE3.md de la carpeta superior corresponde a la planificación inicial. La implementación ya existe. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) se conserva en el historial. La versión mejorada se preparó en `develop` para su publicación en `main` (aplicación verificada en `4e16286`).
 
 Leer [las instrucciones](../AGENTS.md), el [README](../README.md) y la [matriz de cierre](cierre_gate3_mejorado.md) antes de modificar código. La matriz contiene el detalle de R1 a R13, el video, los resultados reales y los comandos de Docker.
 

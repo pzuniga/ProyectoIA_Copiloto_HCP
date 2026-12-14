@@ -2,7 +2,7 @@
 
 14 de diciembre de 2026 · Skillnest · Rama `develop`
 
-El Copiloto permite consultar ocho PDF y contrastar cada afirmación con su página. La [entrega original](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main) conserva las 41 fichas, las pruebas históricas y el video. Esta revisión separa las evidencias de ambas versiones.
+El Copiloto permite consultar ocho PDF y contrastar cada afirmación con su página. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) conserva las 41 fichas, las pruebas históricas y el video. Esta revisión separa las evidencias de ambas versiones.
 
 [Video v3 (4 min 45 s)](demo_gate3_mejorado_v3.mp4) · [Guion](guion_gate3_mejorado.md) · [Evidencias por minuto](matriz_evidencias_video.md)
 

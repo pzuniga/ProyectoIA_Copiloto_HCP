@@ -4,7 +4,9 @@
 
 [**Ver video v3 (4 min 45 s)**](docs/demo_gate3_mejorado_v3.mp4) · [Subtítulos SRT](docs/demo_gate3_mejorado_v3.srt) · [Guion](docs/guion_gate3_mejorado.md) · [Marcas de tiempo R1 a R13](docs/matriz_evidencias_video.md) · [Recursos de edición](docs/edicion_gate3_v3.zip)
 
-Esta versión de `develop` permite consultar ocho PDF y contrastar cada respuesta con la página citada. La [entrega original en main](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/main) trabaja con 41 fichas incluidas en el repositorio. El [QR](docs/qr_repositorio.png) abre el repositorio en `main`. En el repositorio local, esta revisión se encuentra en `develop`.
+El Copiloto permite consultar ocho PDF y contrastar cada respuesta con la página citada. El [QR del video](docs/qr_repositorio.png) abre `main`, donde se publica la versión preparada en `develop`. La [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) sigue disponible en el historial.
+
+**Para evaluar el proyecto sin PDF ni clave**, sigue la [comprobación con las 41 fichas incluidas](#comprobar-el-proyecto-sin-pdf-ni-clave). Esta prueba usa Chroma y un modelo simulado.
 
 **Gate 3 · Revisión interna.** Los [13 requisitos](docs/revision_obligatorios.md) cuentan con evidencia. El [acta de comprobación](docs/verificacion_final_gate3.md) distingue la instalación limpia en Windows, las pruebas simuladas y el servicio observado en Docker Desktop. Las comprobaciones corresponden a la aplicación en esta rama. La evaluación del curso sigue a cargo del equipo docente.
 
@@ -12,7 +14,7 @@ Esta versión de `develop` permite consultar ocho PDF y contrastar cada respuest
 
 El video v3 usa capturas de la consulta de cemento gris, la tabla 4 de la página 19, el bloqueo de instrucciones y extractos del registro JSONL. El video combina la instalación local con Uvicorn y la demostración previa de Gemini con SQLite en el puerto 8002. Los datos de arranque y montaje se transcribieron de Docker Desktop. La búsqueda con Chroma se evaluó de forma independiente. La narración sintética y la edición se realizaron con asistencia de IA. El video incluye subtítulos visibles. Si se abre el SRT por separado, se duplicará el texto en pantalla.
 
-Se conservan el [video v2](docs/demo_gate3_mejorado_v2.mp4), la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original de main (2 min 23 s)](docs/demo_copiloto_hcp.mp4). La evidencia de despliegue de main corresponde a esa rama.
+Se conservan el [video v2](docs/demo_gate3_mejorado_v2.mp4), la [primera edición de develop (2 min 40 s)](docs/demo_gate3_mejorado.mp4) y el [video original (2 min 23 s)](docs/demo_copiloto_hcp.mp4). Las evidencias del despliegue original corresponden al commit `6942299`.
 
 Consulta el [informe de ensayos y comprobación de Docker](docs/cierre_gate3_mejorado.md). El modelo predeterminado es `gemini-3.5-flash-lite`. En instalaciones anteriores actualiza `MODELO_CHAT` en `.env` y revisa si la sesión de PowerShell sobrescribe el valor. Reinicia el servicio y verifica `modelo_chat` en `/salud`.
 
@@ -71,7 +73,7 @@ Las páginas 2, 7, 17 y 22 de la guía de alcance 3 contienen fotografías. La b
 
 ## Ejecutar en Windows con Python 3.12
 
-Desde PowerShell, en la raíz de una copia nueva de `develop`, ejecuta los siguientes comandos. Si ya tienes un entorno virtual, omite su creación.
+Desde PowerShell, en la raíz de una copia nueva del proyecto, ejecuta los siguientes comandos. Si ya tienes un entorno virtual, omite su creación.
 
 ```powershell
 py -3.12 -m venv .venv

@@ -4,7 +4,7 @@
 
 [Requisitos R1 a R13](revision_obligatorios.md) · [Demostración v3](demo_gate3_mejorado_v3.mp4) · [Evidencias por minuto](matriz_evidencias_video.md)
 
-Se revisaron los 13 criterios de la matriz del proyecto. Los resultados permiten relacionar cada requisito con una evidencia concreta. El curso determina la calificación. La aplicación se extrajo del commit local `4e16286` de develop y se añadió el [verificador](../scripts/verificar_gate3.py) para la prueba con fichas. La entrega de main conserva su funcionamiento original.
+Se revisaron los 13 criterios de la matriz del proyecto. Los resultados permiten relacionar cada requisito con una evidencia concreta. El curso determina la calificación. La aplicación se extrajo del commit local `4e16286` de develop y se añadió el [verificador](../scripts/verificar_gate3.py) para la prueba con fichas. La [entrega original con 41 fichas](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) se conserva en el historial.
 
 ## R1 · Instalación y consulta
 
@@ -63,4 +63,4 @@ La consola denegó el acceso al motor de Docker. Se confirmó el servicio activo
 
 ## R13 · Control de la demostración
 
-La [edición v3](demo_gate3_mejorado_v3.mp4) incluye los comandos y una transcripción identificada del arranque observado en Docker Desktop, capturas de la consulta real, el bloqueo y campos de ambos registros JSONL. Se revisaron los 8.550 fotogramas mediante decodificación completa. El MP4 dura 285 segundos, en 1920 × 1080 a 30 FPS, con 69 subtítulos y audio estéreo. Se decodificó el QR de portada y contraportada. La dirección abre el repositorio público en su rama predeterminada main. Para esta revisión se usa la copia local de develop.
+La [edición v3](demo_gate3_mejorado_v3.mp4) incluye los comandos y una transcripción identificada del arranque observado en Docker Desktop, capturas de la consulta real, el bloqueo y campos de ambos registros JSONL. Se revisaron los 8.550 fotogramas mediante decodificación completa. El MP4 dura 285 segundos, en 1920 × 1080 a 30 FPS, con 69 subtítulos y audio estéreo. Se decodificó el QR de portada y contraportada. La dirección abre el repositorio público en su rama predeterminada `main`. La revisión se realizó sobre la copia local de `develop` antes de la integración.

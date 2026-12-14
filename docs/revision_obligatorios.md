@@ -1,6 +1,6 @@
 # Revisión de requisitos obligatorios de Gate 3
 
-14 de diciembre de 2026 · develop · Aplicación evaluada desde `4e16286`, incluido el cambio `102eb1b` para categorías numeradas. Se aplican los 13 criterios de la [matriz de entrega](entrega_gate3.md). Los resultados históricos de main se presentan por separado.
+14 de diciembre de 2026 · develop · Aplicación evaluada desde `4e16286`, incluido el cambio `102eb1b` para categorías numeradas. Se aplican los 13 criterios de la [matriz de entrega](entrega_gate3.md). Los resultados de la [entrega original (6942299)](https://github.com/pzuniga/ProyectoIA_Copiloto_HCP/tree/6942299c9ad1f70c51c49c5b7c080f62598ebd9e) se presentan por separado.
 
 **13 requisitos con evidencia en la revisión interna.** El [acta de comprobación](verificacion_final_gate3.md) registra los límites de cada ensayo. El [video v3](demo_gate3_mejorado_v3.mp4) presenta las evidencias en orden de demostración. La [matriz audiovisual](matriz_evidencias_video.md) recoge el instante de cada indicador.
 

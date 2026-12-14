@@ -6,7 +6,7 @@ Pablo Zúñiga N. · Gate 3 · Diciembre de 2026 · Rama `develop`
 
 [Video v3](demo_gate3_mejorado_v3.mp4) · [Subtítulos](demo_gate3_mejorado_v3.srt) · [Indicadores por requisito](matriz_evidencias_video.md) · [QR](qr_repositorio.png)
 
-Duración de 4 min 45 s. Narración sintética en español de México, música instrumental original y subtítulos en pantalla. La dirección del QR abre el repositorio en su rama predeterminada, `main`. La revisión de los ocho PDF corresponde a `develop`.
+Duración de 4 min 45 s. Narración sintética en español de México, música instrumental original y subtítulos en pantalla. La dirección del QR abre el repositorio en su rama predeterminada, `main`. La revisión de los ocho PDF se preparó en `develop` para su publicación en `main`.
 
 El montaje usa capturas del servicio activo del 14 de diciembre, una reproducción parcial de la tabla de la guía sectorial, diagramas y transcripciones de resultados. Los comandos de Compose se presentan como texto y el video identifica los ensayos anteriores. No se volvió a ejecutar la generación de Gemini durante el montaje.
 
