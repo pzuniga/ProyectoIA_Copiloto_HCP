@@ -1,0 +1,36 @@
+# Cadena de consulta del Copiloto HCP
+
+## Decisiones para Gate 3
+
+| Requisito | Implementación | Comprobación |
+|---|---|---|
+| R2 y R3 | LangChain conecta el buscador de Chroma, la plantilla y el modelo de chat en una cadena de pasos explícitos. | El caso de cemento y el de mantención usan la misma cadena. |
+| R4 | La plantilla `hcp_v1` separa el mensaje fijo del sistema del mensaje del usuario. Se extrae el texto visible de la respuesta. | Las pruebas comprueban los roles, los delimitadores y el tratamiento de bloques de texto. |
+| R5 | Roles separados, contexto delimitado y detección previa de instrucciones sospechosas en preguntas y fragmentos. | El bloqueo por consola ocurre antes de la búsqueda. También se verifica que no se llame al modelo si todas las fichas se descartan. |
+| R6 | Las búsquedas técnicas excluyen los seis casos ficticios. Los fragmentos conservan el archivo, la sección y las páginas. | [Evidencia de indexación y búsqueda](evidencia_R6.md). |
+| R8 | Pytest usa una base temporal y un modelo simulado. | Pruebas de R4, R5 y R6 disponibles. Falta probar R7 cuando se incorpore la API. |
+| R12 | Cada intento de consulta genera una línea JSONL, incluidos los bloqueos y errores. | Se verifican estados, tiempos, consumo, costos y ocultación básica de datos. Falta comprobar los valores de una generación real. |
+
+## Cómo se forma una respuesta
+
+1. Validar la pregunta y, si se conversa por consola, el antecedente del turno anterior.
+2. Buscar cuatro fragmentos por similitud. El valor de `k` se puede ajustar entre 1 y 8. Se conservan los parámetros de la etapa 2 porque la ficha esperada quedó primera en las dos consultas de control.
+3. Excluir fragmentos sospechosos y numerar los restantes. La plantilla indica que se priorice la guía pertinente al sector y se pida una aclaración si hay ambigüedad.
+4. Enviar los mensajes al modelo solo si queda contexto. El modelo debe distinguir la huella del producto del inventario de alcance 3 del comprador.
+5. Devolver texto, fuentes utilizadas, citas y métricas. Si faltan referencias válidas, pedir más antecedentes. Solo se admiten preguntas de aclaración sin cita. La presencia de un número válido no demuestra que la fuente respalde la afirmación. Esa revisión forma parte de las dos consultas de control.
+
+Se eligió una cadena porque el recorrido es conocido y no hace falta que el modelo decida qué herramienta ejecutar. El buscador aporta las referencias del corpus. Gemini se usa para la redacción y los embeddings con los clientes ya configurados. La sesión conserva solo la última pregunta aceptada en memoria. Los registros no se usan como historial de conversación.
+
+## Lectura de las métricas
+
+El archivo `logs/registro_rag.jsonl` registra la fecha UTC, la pregunta con enmascaramiento básico, el estado, el modelo, el valor de `k`, la versión del prompt y los fragmentos descartados. Los tiempos se expresan en milisegundos. Una etapa omitida dura cero. En el primer uso, la búsqueda incluye la apertura del índice.
+
+La estimación del chat usa los tokens informados por el proveedor. Si no se invoca el modelo, el consumo de chat es cero. Si se invoca y faltan datos, se informa `null`. La tarifa estándar de referencia para texto de Gemini 3.6 Flash es de USD 0,75 por millón de tokens de entrada y USD 3,75 por millón de salida hasta el 31 de diciembre de 2026. Desde el 1 de enero de 2027, los valores publicados son USD 1,50 y USD 7,50. Para otros modelos, el costo se deja sin estimar.
+
+El cálculo multiplica los tokens de cada tipo por su tarifa, suma ambos importes y divide por un millón. No incluye embeddings, caché, descuentos ni créditos gratuitos. Consulta el [tarifario de Gemini](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.6-flash) si cambia el modelo o el precio.
+
+Los patrones de seguridad cubren intentos frecuentes y no garantizan detectar todas las variantes. Los registros son locales, contienen la pregunta y se excluyen de Git. Se deben usar ejemplos sin datos sensibles.
+
+## Estado de la comprobación
+
+Se aprobaron 21 pruebas locales, incluidas las consultas sobre cemento y mantención con Chroma y generación simulada. La prueba manual de inyección registró el estado `bloqueada` y cero tokens de chat. La consulta real sobre cemento se detuvo durante la búsqueda por un error de resolución DNS. El servicio no llegó a generar texto. Sigue pendiente contrastar las dos respuestas reales y sus métricas desde una terminal con conexión.
