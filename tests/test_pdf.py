@@ -46,7 +46,11 @@ def test_reindexar_y_conservar_ultimo_indice(entorno, tmp_path):
 def test_interfaz_e_indice_faltante(entorno):
     """Entrega los recursos web y distingue un índice pendiente de una búsqueda vacía."""
     with TestClient(app) as cliente:
-        assert "Buscar en PDF" in cliente.get("/").text
+        pagina = cliente.get("/").text
+        assert "Buscar en PDF" in pagina
+        for panel in ("sugerencias", "catalogo", "metricas"):
+            assert f'<details id="{panel}"' in pagina
+        assert "<dialog" not in pagina and "<details open" not in pagina
         for archivo in ("estilo.css", "consulta.js", "andes.svg"):
             assert cliente.get("/web/" + archivo).status_code == 200
         assert cliente.get("/corpus").status_code == 503

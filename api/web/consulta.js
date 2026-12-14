@@ -3,7 +3,7 @@ const formulario = document.querySelector("#consulta");
 const pregunta = document.querySelector("#pregunta");
 const estado = document.querySelector("#estado");
 const resultado = document.querySelector("#resultado");
-const dialogo = document.querySelector("dialog");
+const sugerencias = document.querySelector("#sugerencias");
 const ejemplos = document.querySelectorAll("[data-pregunta]");
 
 // Muestra la cobertura que tiene el índice activo.
@@ -13,7 +13,7 @@ async function cargarCatalogo() {
     const respuesta = await fetch("/corpus");
     const fuentes = await respuesta.json();
     if (!respuesta.ok) throw new Error(fuentes.mensaje);
-    document.querySelector("#cuenta").textContent = fuentes.length + " documentos";
+    document.querySelector("#cuenta").textContent = fuentes.length;
     let total = 0, texto = 0;
     for (const fuente of fuentes) {
       total += fuente.paginas;
@@ -45,24 +45,51 @@ function fragmento(texto, consulta) {
   return parrafo;
 }
 
+// Presenta las métricas que ya calcula FastAPI. Un costo desconocido se muestra sin estimar.
+function mostrarMetricas(datos) {
+  const panel = document.querySelector("#metricas");
+  panel.open = false;
+  const lista = panel.querySelector("dl");
+  lista.replaceChildren();
+  const filas = [
+    ["Buscador", datos.buscador === "chroma" ? "Chroma" : "SQLite"],
+    ["Tiempo total", (datos.tiempo_total_ms / 1000).toLocaleString("es-CL", {maximumFractionDigits: 3}) + " s"],
+    ["Tiempo de búsqueda", datos.tiempo_ms.busqueda + " ms"]
+  ];
+  if (datos.buscador === "chroma" || datos.tiempo_ms.generacion > 0) {
+    filas.push(["Prompt", datos.version_prompt], ["Tiempo de generación", datos.tiempo_ms.generacion + " ms"],
+      ["Tokens de chat", datos.tokens?.total ?? "Sin datos"],
+      ["Costo estimado del chat", datos.costo_estimado_usd == null ? "Sin datos" :
+        "USD " + datos.costo_estimado_usd.toLocaleString("es-CL", {maximumFractionDigits: 8})]);
+  }
+  for (const [nombre, valor] of filas) {
+    const termino = document.createElement("dt");
+    const detalle = document.createElement("dd");
+    termino.textContent = nombre;
+    detalle.textContent = valor;
+    lista.append(termino, detalle);
+  }
+}
+
 // Conserva los números de cita que asignó la cadena.
 function presentar(datos, local, texto) {
   const lista = document.querySelector("#citas");
   lista.replaceChildren();
-  document.querySelector("#titulo").textContent = local ? "Búsqueda en PDF" : "Respuesta";
+  document.querySelector("#titulo").textContent = local ? "Resultados en PDF" : "Respuesta";
   const respuesta = document.querySelector("#respuesta");
-  respuesta.textContent = local && datos.citas.length ? "" : datos.respuesta.replaceAll("**", "");
+  respuesta.textContent = local && datos.citas.length ? "" : datos.respuesta.replaceAll("**", "").replace(/^\*\s+/gm, "• ");
   for (const cita of datos.citas) {
     const detalle = document.createElement("details");
     const titulo = document.createElement("summary");
     const archivo = document.createElement("small");
     titulo.textContent = "[" + cita.numero + "] " + cita.seccion + " · pág. " + cita.paginas;
     archivo.textContent = cita.fuente;
-    detalle.open = local && !lista.childElementCount;
     detalle.append(titulo, fragmento(cita.fragmento, texto), archivo);
     lista.append(detalle);
   }
+  mostrarMetricas(datos.metricas);
   resultado.hidden = false;
+  document.querySelector("#titulo").focus({preventScroll: true});
   if (resultado.getBoundingClientRect().bottom > window.innerHeight) {
     resultado.scrollIntoView({block: "start"});
   }
@@ -85,6 +112,8 @@ async function consultar(evento) {
     estado.textContent = "Escribe al menos tres caracteres.";
     return;
   }
+  sugerencias.open = false;
+  document.querySelector("#catalogo").open = false;
   esperar(true);
   estado.textContent = local ? "Buscando en los documentos…" : "Preparando respuesta con Gemini…";
   try {
@@ -123,10 +152,10 @@ pregunta.addEventListener("keydown", evento => {
 });
 for (const boton of ejemplos) {
   boton.addEventListener("click", () => {
+    sugerencias.open = false;
     pregunta.value = boton.dataset.pregunta;
     actualizar();
     pregunta.focus();
   });
 }
-document.querySelector("#catalogo").addEventListener("click", () => dialogo.showModal());
 cargarCatalogo();

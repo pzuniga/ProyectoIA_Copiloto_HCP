@@ -16,17 +16,13 @@
       </svg>
       Copiloto HCP
     </div>
-    <button id="catalogo" class="borde" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24"><path d="M4 4v16m4-16v16m4-14v14m4-16 5 15"/></svg>
-      <span id="cuenta">Documentos</span>
-    </button>
   </header>
   <main>
     <h1>¿Qué quieres consultar?</h1>
     <p class="bajada">Explora guías y normas sobre huella de carbono de producto.</p>
     <form id="consulta">
       <textarea id="pregunta" aria-label="Tu pregunta" required minlength="3" maxlength="1000"
-        placeholder="Escribe tu pregunta aquí…" rows="3"></textarea>
+        placeholder="Ej. ¿Qué es una unidad funcional?" rows="3"></textarea>
       <div class="barra">
         <div class="modos" role="group" aria-label="Tipo de consulta">
           <label><input type="radio" name="modo" value="local" checked>
@@ -43,8 +39,12 @@
       </div>
       <small id="aviso" hidden>Se enviarán a Gemini tu pregunta y los fragmentos recuperados.</small>
     </form>
-    <div class="ejemplos">
-      <span>Prueba con</span>
+    <details id="sugerencias" name="ayuda">
+      <summary>
+        <svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z"/></svg>
+        Preguntas de ejemplo
+      </summary>
+      <div class="ejemplos">
       <button class="borde" data-pregunta="¿Qué unidad declarada corresponde al cemento gris a la salida de planta?">
         <svg viewBox="0 0 24 24"><path d="m3 9 11-5 7 4v8l-11 5-7-4Zm0 0 7 4 11-5m-11 5v8M9 6l7 4"/></svg>
         Cemento gris</button>
@@ -54,20 +54,27 @@
       <button class="borde" data-pregunta="¿Qué es una unidad funcional?">
         <svg viewBox="0 0 24 24"><path d="M3 6q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1ZM12 7v13"/></svg>
         Unidad funcional</button>
-    </div>
+      </div>
+    </details>
+    <details id="catalogo" name="ayuda">
+      <summary>
+        <svg viewBox="0 0 24 24"><path d="M4 4v16m4-16v16m4-14v14m4-16 5 15"/></svg>
+        Documentos disponibles <span id="cuenta"></span>
+      </summary>
+      <p id="cobertura"></p>
+      <ul id="lista"></ul>
+    </details>
     <p id="estado" role="status"></p>
-    <section id="resultado" hidden aria-label="Resultados">
-      <h2 id="titulo"></h2>
+    <section id="resultado" hidden aria-labelledby="titulo">
+      <h2 id="titulo" tabindex="-1"></h2>
       <p id="respuesta"></p>
       <div id="citas"></div>
+      <details id="metricas">
+        <summary>Detalles de la consulta</summary>
+        <dl></dl>
+      </details>
     </section>
   </main>
-  <dialog aria-labelledby="titulo-catalogo">
-    <form method="dialog"><button aria-label="Cerrar">×</button></form>
-    <h2 id="titulo-catalogo">Documentos disponibles</h2>
-    <p id="cobertura"></p>
-    <ul id="lista"></ul>
-  </dialog>
   <div class="paisaje" aria-hidden="true"></div>
 </body>
 </html>
