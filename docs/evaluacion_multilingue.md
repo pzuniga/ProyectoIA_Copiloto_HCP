@@ -70,7 +70,43 @@ Se calcula la precisión dividiendo los aciertos únicos por k, el recall dividi
 | k = 2 | 18,18 % | 31,82 % | 22,73 % |
 | k = 4 | 9,09 % | 31,82 % | 13,94 % |
 
-La muestra tiene una referencia por pregunta salvo NCH-01, que exige dos. Esta selección favorece cortes pequeños en F1. Se conserva k = 4 durante la comparación. Antes de cambiar el buscador predeterminado hay que comprobar si mejora la cobertura de GHG y PACT y revisar los retrocesos en español. Queda pendiente medir Chroma con embeddings reales.
+La muestra tiene una referencia por pregunta salvo NCH-01, que exige dos. Esta selección favorece cortes pequeños en F1. El ensayo principal conserva k = 4 para comparar ambos motores.
+
+## Etapa 11.2 | Resultados con embeddings reales
+
+El 14 de diciembre de 2026 se compararon los informes de SQLite (07:47 UTC) y Chroma (08:37 UTC) sobre el banco v1.0 y el catálogo v2.0. Ambos usaron Windows, Python 3.12.14 y los mismos 1.281 fragmentos. Chroma usó `models/gemini-embedding-001` y búsqueda por similitud. Las 20 consultas originales se enviaron en español, sin traducción previa. La medición termina antes de generar respuestas.
+
+| Resultados por página | Precisión@1 | Precisión@4 | Recall@4 | MRR@4 |
+| --- | ---: | ---: | ---: | ---: |
+| SQLite, 20 casos | 45,00 % | 13,75 % | 52,50 % | 0,4875 |
+| Chroma, 20 casos | 55,00 % | 23,75 % | 92,50 % | 0,7250 |
+| Chroma, 16 casos con fuentes en español | 56,25 % | 23,44 % | 90,62 % | 0,7292 |
+| Chroma, 4 casos con fuentes en inglés | 50,00 % | 25,00 % | 100,00 % | 0,7083 |
+
+Chroma recuperó todas las páginas de referencia en 18 preguntas, parte de ellas en una y ninguna en otra. El recall promedio fue (18 + 0,5) / 20 = 92,50 %. Sumó ocho casos completos frente a SQLite y mantuvo las páginas que SQLite encontraba entre los cuatro primeros resultados. La primera página pertinente bajó una posición en NCH-01, CON-02 y MIN-01. El máximo posible de precisión@4 por página en este banco es 21/80 = 26,25 %.
+
+| Chroma por fragmento, 11 casos | Precisión | Recall | F1 promedio |
+| --- | ---: | ---: | ---: |
+| k = 1 | 45,45 % | 45,45 % | 45,45 % |
+| k = 2 | 40,91 % | 81,82 % | 54,55 % |
+| k = 3 (análisis posterior) | 30,30 % | 90,91 % | 45,45 % |
+| k = 4 | 22,73 % | 90,91 % | 36,36 % |
+
+**Cómo elegir k.** Dos fragmentos obtienen el mejor F1. Con tres se recupera también la evidencia de GHG-01 sobre datos primarios. La cuarta posición no aporta referencias nuevas en este ensayo. Para probar la generación se propone k = 3, con un máximo de tres pasajes por consulta. El corte adicional se calculó sobre las tres primeras posiciones guardadas en los informes con k = 4. Conviene verificar la consulta directa con k = 3 antes de modificar la configuración.
+
+### Revisión de los pasajes
+
+| Caso | Evidencia observada | Interpretación |
+| --- | --- | --- |
+| GHG-01 | `GHG:49:1`, posición 3 | Distingue los procesos que la empresa posee o controla al pedir datos primarios. |
+| GHG-02 | `GHG:50:1`, posición 2 | Contiene los cinco indicadores de calidad de datos. |
+| PACT-01 | `PACT:26:1`, posición 1 | Delimita el transporte aguas arriba, el uso y el fin de vida. |
+| PACT-02 | `PACT:28:2`, posición 1 | Distingue el peso del envase de las emisiones asociadas al envase. |
+| EA3-01 | `EA3:26:2`, posición 2 | Recupera la distinción según quién adquiere el combustible. |
+| NCH-01 | `NCH:29:2`, posición 2 | Coincide la página, pero faltan los dos fragmentos normativos de referencia. MIN:117:2 y CON:4:1 sí aportan definiciones alternativas. |
+| EA3-02 | Falta `EA3:31` | La página 27 trata la categoría 1. Aplicar su método de gasto a la categoría 3 sería incorrecto. Comprobar si el sistema reconoce la falta de evidencia. |
+
+Los cuatro aciertos en fuentes en inglés corresponden a dos documentos. Ese resultado no permite generalizar a otras consultas. Se mantienen las etiquetas originales para que el resultado sea comparable. El próximo ensayo debe revisar las respuestas en español y sus citas. Se conserva SQLite para la búsqueda local y se propone Chroma para el modo con Gemini.
 
 ## Evidencia para Gate 3
 
