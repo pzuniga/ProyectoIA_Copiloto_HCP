@@ -20,11 +20,15 @@ def medir(tiempos: dict, etapa: str):
 
 
 def calcular_costo(entrada: int, salida: int, fecha: date) -> float | None:
-    """Estima el costo estándar de texto en USD para Gemini 3.6 Flash."""
-    if config.MODELO_CHAT.removeprefix("models/") != "gemini-3.6-flash":
+    """Estima el costo estándar de texto en USD por modelo."""
+    modelo = config.MODELO_CHAT.removeprefix("models/")
+    if modelo == "gemini-3.5-flash-lite":
+        precio_entrada, precio_salida = 0.30, 2.50
+    elif modelo == "gemini-3.6-flash":
+        precio_entrada, precio_salida = (0.75, 3.75) if fecha.year <= 2026 else (1.50, 7.50)
+    else:
         return None
     # Tarifas por millón de tokens de texto, incluida la salida de razonamiento.
-    precio_entrada, precio_salida = (0.75, 3.75) if fecha.year <= 2026 else (1.50, 7.50)
     return round((entrada * precio_entrada + salida * precio_salida) / 1_000_000, 8)
 
 

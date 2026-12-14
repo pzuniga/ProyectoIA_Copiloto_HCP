@@ -24,7 +24,7 @@ CARPETA_CORPUS = RAIZ_PROYECTO / os.getenv("CARPETA_CORPUS", "docs/corpus")
 CARPETA_VECTORSTORE = RAIZ_PROYECTO / os.getenv("CARPETA_VECTORSTORE", "chroma_db")
 CARPETA_LOGS = RAIZ_PROYECTO / os.getenv("CARPETA_LOGS", "logs")
 
-MODELO_CHAT = os.getenv("MODELO_CHAT", "gemini-3.6-flash")
+MODELO_CHAT = os.getenv("MODELO_CHAT", "gemini-3.5-flash-lite")
 MODELO_EMBEDDINGS = os.getenv("MODELO_EMBEDDINGS", "models/gemini-embedding-001")
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "600"))

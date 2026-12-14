@@ -194,6 +194,8 @@ def test_tarifas():
     with patch.object(config, "MODELO_CHAT", "gemini-3.6-flash"):
         assert calcular_costo(1000, 100, date(2026, 12, 14)) == 0.001125
         assert calcular_costo(1000, 100, date(2027, 1, 1)) == 0.00225
+    with patch.object(config, "MODELO_CHAT", "gemini-3.5-flash-lite"):
+        assert calcular_costo(995, 79, date(2026, 12, 14)) == 0.000496
     with patch.object(config, "MODELO_CHAT", "otro"):
         assert calcular_costo(1000, 100, date(2026, 12, 14)) is None
 
