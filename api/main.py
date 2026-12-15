@@ -49,7 +49,7 @@ EJEMPLOS = {
 
 app = FastAPI(
     title="Copiloto HCP",
-    version="0.7.1",
+    version="0.7.2",
     description="Consultas sobre huella de carbono de productos y servicios con fuentes documentales.",
 )
 errores.registrar(app)

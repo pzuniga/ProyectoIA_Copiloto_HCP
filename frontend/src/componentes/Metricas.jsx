@@ -26,6 +26,7 @@ function Metricas({ datos, local }) {
     ['Búsqueda', duracion(tiempos.busqueda)],
   ]
 
+  if (datos.fuente_glosario) filas.push(['Glosario bilingüe', datos.fuente_glosario])
   if (!local) {
     filas.push(
       ['Versión del prompt', datos.version_prompt ?? 'Sin datos'],

@@ -92,6 +92,7 @@ function mostrarMetricas(datos) {
     ["Tiempo total", (datos.tiempo_total_ms / 1000).toLocaleString("es-CL", {maximumFractionDigits: 3}) + " s"],
     ["Tiempo de búsqueda", datos.tiempo_ms.busqueda + " ms"]
   ];
+  if (datos.fuente_glosario) filas.push(["Glosario bilingüe", datos.fuente_glosario]);
   if (datos.buscador === "memoria") filas.push(["Tokens de chat", 0]);
   if (datos.buscador === "chroma" || datos.tiempo_ms.generacion > 0) {
     filas.push(["Prompt", datos.version_prompt], ["Tiempo de generación", datos.tiempo_ms.generacion + " ms"],

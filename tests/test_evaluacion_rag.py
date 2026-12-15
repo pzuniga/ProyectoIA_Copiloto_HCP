@@ -93,6 +93,7 @@ def test_precision_recall_y_f1(monkeypatch):
     resultado = muestra.medir_fragmentos({"a": ["A:1:1", "A:1:2"], "b": ["B:2:2"]})
     assert resultado["1"]["promedios"] == {"precision": 0.5, "recall": 0.25, "f1": 1 / 3}
     assert resultado["2"]["promedios"]["f1"] == 0.5
+    assert resultado["3"]["promedios"]["f1"] == pytest.approx(0.4)
     assert resultado["4"]["promedios"]["f1"] == pytest.approx(1 / 3)
 
 

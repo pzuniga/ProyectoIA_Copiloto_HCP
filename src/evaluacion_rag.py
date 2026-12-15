@@ -11,7 +11,7 @@ from uuid import uuid4  # Distingue ejecuciones que comparten la misma marca de 
 from src import config  # Ubica el banco y los informes del proyecto.
 from src.evaluacion_fragmentos import (
     identificar_fragmentos,  # Asigna los ID de la muestra de clase antes de buscar.
-    medir_fragmentos,  # Compara tres cortes del mismo orden de resultados.
+    medir_fragmentos,  # Compara los cortes del mismo orden, incluido k = 3 de la interfaz.
 )
 from src.indice_pdf import (
     SOLAPAMIENTO_PDF, TAMANO_PDF,  # Parámetros de división de páginas.
@@ -94,7 +94,7 @@ def evaluar(banco: dict, motor: str = "sqlite", por_fragmento: bool = False) -> 
     return {
         "fecha": datetime.now(timezone.utc).isoformat(), "motor": motor,
         "modelo_embeddings": config.MODELO_EMBEDDINGS if motor == "chroma" else None,
-        "busqueda": "bm25" if motor == "sqlite" else config.TIPO_BUSQUEDA,
+        "busqueda": "bm25_glosario_v1" if motor == "sqlite" else config.TIPO_BUSQUEDA,
         "chunk_size": TAMANO_PDF, "chunk_overlap": SOLAPAMIENTO_PDF,
         "por_fragmento": medir_fragmentos(ids) if por_fragmento else {},
         "banco": banco["version"], "catalogo": banco["version_catalogo"], "k": K,

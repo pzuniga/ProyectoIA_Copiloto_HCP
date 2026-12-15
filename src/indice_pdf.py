@@ -12,6 +12,7 @@ from langchain_core.documents import Document  # Conserva el fragmento junto a s
 from langchain_text_splitters import RecursiveCharacterTextSplitter  # Divide sin cruzar páginas.
 
 from src import config  # Ubica los archivos locales y el índice.
+from src.glosario_pdf import expresion_ingles, terminos_ingles  # Acota las búsquedas bilingües por documento.
 from src.rag_indexer import VectorStoreVacio  # Comunica un índice ausente a la API.
 
 CATALOGO = config.RAIZ_PROYECTO / "docs/catalogo_corpus.json"
@@ -119,8 +120,22 @@ def fragmentos_pdf() -> list[Document]:
 
 
 def buscar_pdf(pregunta: str, k: int) -> list[Document]:
-    """Busca palabras completas y conserva las frases con categorías numeradas."""
-    return buscar_expresion(expresion_pdf(pregunta), k)
+    """Devuelve los documentos a la evaluación y a otros clientes sin métricas."""
+    return buscar_pdf_con_origen(pregunta, k)[0]
+
+
+def buscar_pdf_con_origen(pregunta: str, k: int) -> tuple[list[Document], str | None]:
+    """Identifica la fuente solo cuando se encontraron pasajes con el glosario."""
+    # Ante un cambio explícito de fuente, la pregunta actual prima sobre los turnos anexos.
+    actual, separador, _ = pregunta.partition("\n")
+    fuente, frases = terminos_ingles(actual)
+    if separador and not frases:
+        fuente, frases = terminos_ingles(pregunta)
+    if frases:
+        documentos = buscar_expresion(expresion_ingles(frases), k, fuente)
+        if documentos:
+            return documentos, fuente
+    return buscar_expresion(expresion_pdf(pregunta), k), None
 
 
 def expresion_pdf(pregunta: str) -> str:
@@ -134,7 +149,7 @@ def expresion_pdf(pregunta: str) -> str:
     return " OR ".join(f'"{p}"' for p in terminos)
 
 
-def buscar_expresion(expresion: str, k: int) -> list[Document]:
+def buscar_expresion(expresion: str, k: int, fuente: str | None = None) -> list[Document]:
     """Consulta FTS5 con una expresión construida solo a partir de términos validados."""
     if not expresion:
         return []
@@ -142,8 +157,9 @@ def buscar_expresion(expresion: str, k: int) -> list[Document]:
         filas = db.execute("""
             SELECT texto, fuente, archivo, titulo, pagina FROM fragmentos
             JOIN fuentes ON fuentes.id = fragmentos.fuente
-            WHERE texto MATCH ? ORDER BY rank, fragmentos.rowid LIMIT ?
-        """, (expresion, k))
+            WHERE texto MATCH ? AND (? IS NULL OR fragmentos.fuente = ?)
+            ORDER BY rank, fragmentos.rowid LIMIT ?
+        """, (expresion, fuente, fuente, k))
         return [documento_pdf(fila) for fila in filas]
 
 

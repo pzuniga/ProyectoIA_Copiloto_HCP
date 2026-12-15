@@ -41,7 +41,7 @@ def identificar_fragmentos() -> dict[str, str]:
 def medir_fragmentos(recuperados: dict[str, list[str]]) -> dict:
     """Calcula precisión, recall y F1 por caso y promedia cada indicador."""
     resultados = {}
-    for k in (1, 2, 4):
+    for k in (1, 2, 3, 4):
         filas = []
         for caso, esperados in REFERENCIAS.items():
             encontrados = recuperados[caso][:k]

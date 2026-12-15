@@ -9,7 +9,7 @@ from time import perf_counter  # Mide la duración completa de la consulta.
 from src import config  # Define los parámetros predeterminados.
 from src.errores_gemini import ERRORES_GEMINI, codigo_proveedor, mensaje_gemini  # Diagnóstico seguro.
 from src.evidencia_caso import complementar_evidencia  # Contrasta el tema con el producto declarado.
-from src.indice_pdf import buscar_pdf  # Recupera texto y páginas del índice local.
+from src.indice_pdf import buscar_pdf_con_origen  # Distingue el uso del glosario en SQLite.
 from src.llm import obtener_modelo_chat  # Crea el cliente de generación cuando se necesita.
 from src.memoria import (
     MAX_RESPUESTA, MAX_TURNOS,  # Acotan la sesión de consola.
@@ -83,6 +83,7 @@ class ServicioRAG:
                 pregunta_limpia = sin_numeracion(pregunta)
                 caso = caso_para_consulta(pregunta_limpia, turnos, antecedente)
                 consulta = consulta_con_contexto(pregunta_limpia, antecedente, turnos)
+                fuente_glosario = None
                 if self.vector_store is not None and not solo_fuentes:
                     metricas["buscador"] = "chroma"
                     documentos = buscar_similares(self.vector_store, consulta, k)
@@ -92,9 +93,11 @@ class ServicioRAG:
                     documentos = buscar_similares(cargar_vectores(), consulta, k)
                 else:
                     metricas["buscador"] = "sqlite"
-                    documentos = buscar_pdf(consulta, k)
+                    documentos, fuente_glosario = buscar_pdf_con_origen(consulta, k)
+                    if fuente_glosario:
+                        metricas["fuente_glosario"] = fuente_glosario
                 # Los almacenes de fichas inyectados no corresponden al índice de PDF.
-                if caso and (self.vector_store is None or solo_fuentes):
+                if caso and not fuente_glosario and (self.vector_store is None or solo_fuentes):
                     documentos = complementar_evidencia(documentos, caso, pregunta_limpia, k)
 
             etapa = "armado_prompt"

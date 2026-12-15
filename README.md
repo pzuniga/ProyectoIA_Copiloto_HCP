@@ -37,9 +37,9 @@ Para empezar, abre **Preguntas para empezar mi proyecto**. Elige una de las cinc
 
 ## Validaciones de desarrollo
 
-La última ejecución local aprobó 113 pruebas de Python y 18 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) describen la entrega académica. La [ampliación de la cadena](docs/memoria_nivel_2.md) documenta el cambio posterior.
+La última ejecución local aprobó 121 pruebas de Python y 18 de JavaScript. En la raíz ejecuta `.\.venv\Scripts\python.exe -m pytest -q`. En `frontend` ejecuta `node --test`. El [diagrama de arquitectura y el flujo de consulta](docs/revision_obligatorios.md#arquitectura-de-develop) describen la entrega académica. La [ampliación de la cadena](docs/memoria_nivel_2.md) documenta el cambio posterior.
 
-En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [conservar el número de categoría](docs/continuidad_gate3.md). Chroma obtuvo 92,5 % en el ensayo previo. Estas cifras miden recuperación de páginas, no exactitud de las respuestas.
+En 20 preguntas, el Recall@4 por página de SQLite pasó de 52,5 % a 57,5 % al [conservar el número de categoría](docs/continuidad_gate3.md) y llegó al 77,5 % con el [glosario bilingüe](docs/evaluacion_multilingue.md#sqlite-con-glosario-en-develop). Chroma obtuvo 92,5 % en un ensayo anterior. Las cifras miden recuperación de páginas. La exactitud de la respuesta requiere una evaluación aparte.
 
 - [Etapa 8. Interfaz y consultas sobre los PDF](docs/validacion_etapa_8.md)
 - [Etapa 9. Lectura del volumen de Docker en c6abc3f](docs/validacion_etapa_9.md)
@@ -122,7 +122,13 @@ Invoke-RestMethod -Uri http://127.0.0.1:8002/salud
 
 Abre [Copiloto HCP](http://127.0.0.1:8002/). Docker compila React con Node 24 y copia solo la interfaz compilada a la imagen Python. El proyecto de Compose se llama `copiloto-hcp-dev`. Monta los PDF en modo de solo lectura, reconstruye el índice en un volumen propio al arrancar y escribe los registros en `logs/desarrollo`. Para detenerlo usa `docker compose down` desde esta rama.
 
-## Búsqueda multilingüe opcional en desarrollo
+## Consultar GHG Protocol y PACT desde el español
+
+Desde la versión 0.7.2, SQLite reconoce términos técnicos cuando se nombra GHG Protocol o PACT. Usa **Buscar en PDF** para revisar las páginas sin llamadas a Gemini. En **Detalles de la consulta**, la fila **Glosario bilingüe** indica la fuente cuando se aplicaron las equivalencias. Con SQLite activo, **Con Gemini** usa la misma búsqueda local y envía el contexto al modelo para redactar la respuesta. [Prueba de tres fragmentos](docs/evaluacion_multilingue.md#sqlite-con-glosario-en-develop).
+
+Para actualizar la imagen local desde `develop`, ejecuta `docker compose up -d --build --wait api`. Comprueba la versión en [Swagger](http://127.0.0.1:8002/docs) y recarga [la aplicación](http://127.0.0.1:8002/) con Ctrl+F5.
+
+### Búsqueda semántica opcional con Chroma
 
 En **Con Gemini**, la opción `BUSQUEDA_PDF=chroma` permite enviar la consulta de búsqueda (incluidas preguntas previas en los seguimientos) al modelo de embeddings y buscar por similitud en los ocho documentos. El prompt pide redactar en español aunque la evidencia esté en inglés. Las citas conservan el pasaje original y su página. **Buscar en PDF** siempre usa SQLite en el equipo.
 
@@ -136,7 +142,7 @@ Después de evaluar el índice real, puedes cambiar `BUSQUEDA_PDF=chroma` en `.e
 
 El indexador separa el texto por página y lo divide con LangChain en fragmentos de hasta 1.700 caracteres, con un solapamiento de hasta 220. Este tamaño mantiene juntos el ejemplo de cemento gris y la condición de entrega. Con las versiones indicadas se obtuvieron 1.281 fragmentos al indexar y al repetir el proceso.
 
-SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora tildes y evita enviar los documentos completos a un servicio de embeddings. Depende de las palabras utilizadas. Con este buscador, los términos en inglés pueden ser útiles para GHG Protocol y PACT. Al actualizar los documentos, vuelve a ejecutar `python -m src.indice_pdf` o reinicia el contenedor.
+SQLite FTS5 ordena las coincidencias por relevancia (BM25). La búsqueda ignora tildes y evita enviar los documentos completos a un servicio de embeddings. Fuera de los conceptos del [glosario](src/glosario_pdf.py), la búsqueda depende de las palabras utilizadas. En esos casos puede ayudar escribir los términos en inglés. Al actualizar los documentos, vuelve a ejecutar `python -m src.indice_pdf` o reinicia el contenedor.
 
 La API valida la entrada y filtra los fragmentos antes de generar. Cuando se omite `k`, el valor predeterminado de la API es 4 y puede cambiarse con `K_POR_DEFECTO`. La [interfaz React](frontend/src/api/cliente.js) solicita tres pasajes. El ensayo por página utiliza cuatro posiciones. En consultas como «categoría 3», SQLite también puntúa la frase completa. La numeración de las citas permite contrastar la respuesta con el PDF. Una cita válida por sí sola no garantiza que la conclusión sea correcta.
 

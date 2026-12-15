@@ -68,6 +68,7 @@ class Metricas(BaseModel):
     turnos_previos: int
     tokens_historial_estimados: int
     buscador: str | None = None
+    fuente_glosario: str | None = None
     modelo_embeddings: str | None = None
 
 

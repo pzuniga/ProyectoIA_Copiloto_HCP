@@ -28,6 +28,10 @@ test('Muestra el historial y vincula cada cita al panel de su propio intercambio
   assert.match(caso, /Tu caso/)
   assert.match(caso, /Sin búsqueda documental/)
   assert.doesNotMatch(caso, /Resultados en PDF|Sin datos|Abrir fuente/)
+  const { default: Metricas } = await vite.ssrLoadModule('/src/componentes/Metricas.jsx')
+  const resumen = datos => renderToStaticMarkup(createElement(Metricas, { datos, local: true }))
+  assert.match(resumen({ buscador: 'sqlite', fuente_glosario: 'PACT' }), /Glosario bilingüe<\/dt><dd>PACT/)
+  assert.doesNotMatch(resumen({ buscador: 'sqlite' }), /Glosario bilingüe/)
   const turnos = [1, 2].map(id => ({
     id, pregunta: 'Pregunta ' + id,
     resultado: {

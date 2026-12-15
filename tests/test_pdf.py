@@ -9,6 +9,7 @@ from langchain_core.messages import AIMessage  # Representa la respuesta de prue
 
 from api.main import app  # Sirve los archivos web y la API.
 from src import config, indice_pdf, rag_cadena  # Configura el directorio temporal y construye el índice.
+from src.glosario_pdf import terminos_ingles  # Verifica el alcance del glosario local.
 from src.rag_cadena import ServicioRAG, obtener_servicio_rag  # Sustituye solo la generación.
 
 
@@ -179,3 +180,67 @@ def test_cinco_consultas_numeradas_del_mismo_caso(entorno, monkeypatch, modo, tm
         assert "unidad declarada" not in ultima and "límites" not in ultima
     lineas = (tmp_path / "registro_rag.jsonl").read_text(encoding="utf-8").splitlines()
     assert len(lineas) == 5 and "cemento gris" not in lineas[-1]
+
+
+@pytest.mark.parametrize("pregunta,origen,clave", [
+    ("¿Cuáles son los cinco indicadores de calidad de datos del GHG Protocol Product Standard?", "GHG", "Alpha"),
+    ("¿Qué 5 indicadores de calidad de los datos presenta el Protocolo GHG?", "GHG", "Alpha"),
+    ("Según PACT v3.0, ¿el límite de la cuna a la puerta incluye el transporte aguas arriba, "
+     "el uso y el fin de vida del producto?", "PACT", "Beta"),
+    ("¿Y los envases según PACT?", "PACT", "Gamma"),
+    ("¿Qué indicadores de calidad de datos contempla el GHG Protocol?", "GHG", "Alpha"),
+    ("¿En qué procesos pide GHG Protocol recopilar datos primarios?", "GHG", "Delta"),
+])
+def test_recuperar_ingles_en_sqlite(entorno, tmp_path, monkeypatch, pregunta, origen, clave):
+    """Usa páginas distintas a las del corpus y distractores en español y en la otra fuente."""
+    fuentes = []
+    for id_fuente in ("GHG", "PACT", "CON"):
+        archivo = id_fuente + ".pdf"
+        (tmp_path / archivo).touch()
+        fuentes.append({"id": id_fuente, "archivo": archivo, "corto": id_fuente, "paginas": 3})
+    indice_pdf.CATALOGO.write_text(json.dumps({"fuentes": fuentes}), encoding="utf-8")
+    paginas = {
+        "GHG": [(1, "Protocol product standard"), (2, "Alpha five data quality indicators."),
+                (3, "Delta collect primary data and report packaging.")],
+        "PACT": [(1, "Beta upstream transportation. Cradle-to-gate boundary. End of life."),
+                 (2, "Gamma packaging and declared unit."), (3, "Data quality indicators and primary data.")],
+        "CON": [(1, pregunta), (2, pregunta), (3, pregunta)],
+    }
+    indice_pdf.leer_paginas.side_effect = lambda ruta, total: paginas[ruta.stem]
+    indice_pdf.indexar_pdf()
+    cargar = Mock(side_effect=AssertionError("SQLite no debe llamar a Chroma"))
+    monkeypatch.setattr(rag_cadena, "cargar_vectores", cargar)
+    historial = [{"pregunta": "¿Qué unidad corresponde al cemento gris?", "respuesta": "Consulta anterior."}] * 3
+    historial.append({"pregunta": "¿Qué datos primarios exige el GHG Protocol?", "respuesta": "Consulta anterior."})
+    cuerpo = {"pregunta": pregunta, "historial": historial, "k": 3}
+    entorno.modelo.invoke.return_value = AIMessage(content="Ejemplo respaldado [1].")
+    with TestClient(app) as cliente:
+        local = cliente.post("/consultar", json={**cuerpo, "solo_fuentes": True}).json()
+        entorno.modelo.invoke.assert_not_called()
+        chat = cliente.post("/consultar", json=cuerpo).json()
+    for datos in (local, chat):
+        assert datos["metricas"]["buscador"] == "sqlite"
+        assert datos["metricas"]["fuente_glosario"] == origen
+        assert 1 <= len(datos["citas"]) <= 3
+        assert {c["fuente"] for c in datos["citas"]} == {origen + ".pdf"}
+        assert clave in datos["citas"][0]["fragmento"]
+    entorno.modelo.invoke.assert_called_once()
+    assert clave in entorno.modelo.invoke.call_args.args[0].to_messages()[1].content
+    cargar.assert_not_called()
+
+
+def test_sqlite_conserva_busqueda_general(entorno):
+    """Una comparación, un tema desconocido o una fuente ausente no fuerzan el glosario."""
+    indice_pdf.indexar_pdf()
+    for consulta in ("¿Cómo se mide la mantención?", "¿Qué dice PACT sobre mantención?",
+                     "GHG Protocol y PACT, datos primarios para mantención",
+                     "Datos primarios de mantención según GHG Protocol"):
+        docs, fuente = indice_pdf.buscar_pdf_con_origen(consulta, 3)
+        assert fuente is None and docs[0].metadata["id"] == "PR"
+
+
+def test_comparaciones_no_se_restringen_a_una_fuente():
+    """Solo una referencia inequívoca y un concepto del glosario activan la expansión."""
+    for pregunta in ("GHG Protocol y PACT, datos primarios", "PACT e ISO 14067, unidad declarada",
+                     "¿Qué datos de actividad debo recopilar?", "¿Qué indica PACT sobre minería?"):
+        assert terminos_ingles(pregunta) == ("", [])
